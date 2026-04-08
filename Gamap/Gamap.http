@@ -1,0 +1,6 @@
+@Gamap_HostAddress = http://localhost:5275
+
+GET {{Gamap_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
