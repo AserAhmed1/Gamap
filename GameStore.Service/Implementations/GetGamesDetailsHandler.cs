@@ -1,5 +1,5 @@
-﻿using GameStore.Core.Features.Games.Queries;
-using GameStore.Core.Wrappers;
+using GameStore.Core.Features.Games.Queries;
+using GameStore.Data.Commons;
 using GameStore.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,12 +7,19 @@ namespace GameStore.Service.Implementations;
 
 public class GetGameDetailsHandler
 {
+    #region Fields
+
     private readonly AppDbContext _db;
 
-    public GetGameDetailsHandler(AppDbContext db)
-    {
-        _db = db;
-    }
+    #endregion
+
+    #region Constructor
+
+    public GetGameDetailsHandler(AppDbContext db) => _db = db;
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<GameDetailDto?> Handle(GetGameDetailsQuery query)
     {
@@ -30,4 +37,6 @@ public class GetGameDetailsHandler
             })
             .FirstOrDefaultAsync();
     }
+
+    #endregion
 }

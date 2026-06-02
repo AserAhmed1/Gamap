@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: POST https://localhost:7271/Games/add
+  method: POST
+  body:
+    type: json
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"success\",\r
+
+      \    \"message\": \"Game created\",\r
+
+      \    \"data\": \"c28957f3-3897-417f-8c51-37080bd33dc5\",\r
+
+      \    \"errors\": null\r
+
+      }"
+order: 2376426124523922

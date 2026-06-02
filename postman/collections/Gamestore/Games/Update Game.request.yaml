@@ -1,0 +1,20 @@
+$kind: http-request
+url: https://localhost:7271/Games/b9f4ccef-3a9a-4193-8c99-400ae186eed1
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"id\": \"b9f4ccef-3a9a-4193-8c99-400ae186eed1\",\r
+
+    \  \"title\": \"Updated Game\",\r
+
+    \  \"price\": 49.99,\r
+
+    \  \"categoryId\": 1,\r
+
+    \  \"description\": \"Updated description\"\r
+
+    }"
+examples: .resources/Update Game.resources/examples
+order: 4453866063697969

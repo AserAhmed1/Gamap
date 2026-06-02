@@ -1,5 +1,5 @@
-﻿using GameStore.Core.Features.Orders.Queries;
-using GameStore.Core.Wrappers;
+using GameStore.Core.Features.Orders.Queries;
+using GameStore.Data.Commons;
 using GameStore.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,15 +7,25 @@ namespace GameStore.Service.Implementations;
 
 public class GetOrderHistoryHandler
 {
+    #region Fields
+
     private readonly AppDbContext _db;
+
+    #endregion
+
+    #region Constructor
+
     public GetOrderHistoryHandler(AppDbContext db) => _db = db;
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<List<OrderDto>> Handle(GetOrderHistoryQuery query)
     {
         return await _db.Orders
             .Where(o => o.UserId == query.UserId)
-            .Include(o => o.OrderItems)
-                .ThenInclude(i => i.Game)
+            .Include(o => o.OrderItems).ThenInclude(i => i.Game)
             .OrderByDescending(o => o.CreatedAt)
             .Select(o => new OrderDto
             {
@@ -33,4 +43,6 @@ public class GetOrderHistoryHandler
             })
             .ToListAsync();
     }
+
+    #endregion
 }

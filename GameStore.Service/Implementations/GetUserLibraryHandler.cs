@@ -1,5 +1,5 @@
-﻿using GameStore.Core.Features.Library.Queries;
-using GameStore.Core.Wrappers;
+using GameStore.Core.Features.Library.Queries;
+using GameStore.Data.Commons;
 using GameStore.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,12 +7,19 @@ namespace GameStore.Service.Implementations;
 
 public class GetUserLibraryHandler
 {
+    #region Fields
+
     private readonly AppDbContext _db;
 
-    public GetUserLibraryHandler(AppDbContext db)
-    {
-        _db = db;
-    }
+    #endregion
+
+    #region Constructor
+
+    public GetUserLibraryHandler(AppDbContext db) => _db = db;
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<List<LibraryGameDto>> Handle(GetUserLibraryQuery query)
     {
@@ -28,4 +35,6 @@ public class GetUserLibraryHandler
             })
             .ToListAsync();
     }
+
+    #endregion
 }

@@ -1,0 +1,6 @@
+$kind: http-request
+name: Delete Game
+url: ""
+method: DELETE
+examples: .resources/Delete Game.resources/examples
+order: 4500657140729210

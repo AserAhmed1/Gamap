@@ -1,13 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using GameStore.Core.Wrappers;
+using GameStore.Data.Commons;
+using MediatR;
 
-namespace GameStore.Core.Features.Library.Queries
+namespace GameStore.Core.Features.Library.Queries;
+
+public class GetUserLibraryQuery : IRequest<ApiResponse<IReadOnlyList<LibraryItemDto>>>
 {
-    public class GetUserLibraryQuery
-    {
-        public Guid UserId { get; set; }
-    }
+    #region Properties
+
+    public Guid UserId { get; set; }
+
+    #endregion
 }

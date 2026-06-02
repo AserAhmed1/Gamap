@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\r
+
+      \    \"title\": \"One or more validation errors occurred.\",\r
+
+      \    \"status\": 400,\r
+
+      \    \"errors\": {\r
+
+      \        \"id\": [\r
+
+      \            \"The value 'GetAll1' is not valid.\"\r
+
+      \        ]\r
+
+      \    },\r
+
+      \    \"traceId\":
+      \"00-d90053e08841f2a790c07a957960acfa-2e0f6696b1145404-00\"\r
+
+      }"
+order: 759341848720187

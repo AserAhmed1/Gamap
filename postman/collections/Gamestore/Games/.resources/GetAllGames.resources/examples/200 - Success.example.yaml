@@ -1,0 +1,119 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"success\",\r
+
+      \    \"message\": \"Games retrieved.\",\r
+
+      \    \"data\": {\r
+
+      \        \"items\": [\r
+
+      \            {\r
+
+      \                \"id\": \"a536bb0b-d055-407a-b086-2b44beb4ceaa\",\r
+
+      \                \"title\": \"Hades Updated\",\r
+
+      \                \"price\": 19.99,\r
+
+      \                \"category\": \"RPG\"\r
+
+      \            },\r
+
+      \            {\r
+
+      \                \"id\": \"ee108089-4e35-4d2c-926a-3405915cd21c\",\r
+
+      \                \"title\": \"Counter-Strike 2\",\r
+
+      \                \"price\": 0.00,\r
+
+      \                \"category\": \"FPS\"\r
+
+      \            },\r
+
+      \            {\r
+
+      \                \"id\": \"f7c3d29e-5110-4e4e-92a2-90a318ff9d1c\",\r
+
+      \                \"title\": \"Dead Cells\",\r
+
+      \                \"price\": 24.99,\r
+
+      \                \"category\": \"Platformer\"\r
+
+      \            },\r
+
+      \            {\r
+
+      \                \"id\": \"ab257e00-4dd0-4dd6-b270-bfcf14aeca97\",\r
+
+      \                \"title\": \"Hollow Knight\",\r
+
+      \                \"price\": 14.99,\r
+
+      \                \"category\": \"RPG\"\r
+
+      \            },\r
+
+      \            {\r
+
+      \                \"id\": \"f64fbda9-aabd-4f63-a1f9-d0f008ddfd7f\",\r
+
+      \                \"title\": \"Civilization VI\",\r
+
+      \                \"price\": 29.99,\r
+
+      \                \"category\": \"Strategy\"\r
+
+      \            },\r
+
+      \            {\r
+
+      \                \"id\": \"6cf9504d-c993-4c92-8d9a-d7c4d5a2e1fd\",\r
+
+      \                \"title\": \"Updated Test Game\",\r
+
+      \                \"price\": 12.99,\r
+
+      \                \"category\": \"RPG\"\r
+
+      \            },\r
+
+      \            {\r
+
+      \                \"id\": \"64ec4a5d-cc3c-4771-bc6e-d81c5a676472\",\r
+
+      \                \"title\": \"Celeste\",\r
+
+      \                \"price\": 19.99,\r
+
+      \                \"category\": \"Platformer\"\r
+
+      \            }\r
+
+      \        ],\r
+
+      \        \"totalCount\": 7,\r
+
+      \        \"totalPages\": 1,\r
+
+      \        \"currentPage\": 1,\r
+
+      \        \"pageSize\": 10\r
+
+      \    },\r
+
+      \    \"errors\": null\r
+
+      }"
+order: 1775654272976

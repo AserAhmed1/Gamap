@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using GameStore.Core.Wrappers;
+using MediatR;
 
-namespace GameStore.Core.Features.Games.Commands
+namespace GameStore.Core.Features.Games.Commands;
+
+public class DeleteGameCommand : IRequest<ApiResponse<bool>>
 {
-    public class DeleteGameCommand
-    {
-        public Guid Id { get; set; }
-    }
+    #region Properties
+
+    public Guid Id { get; set; }
+
+    #endregion
 }

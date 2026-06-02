@@ -1,0 +1,21 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"error\",\r
+
+      \    \"message\": \"Game not found\",\r
+
+      \    \"data\": null,\r
+
+      \    \"errors\": null\r
+
+      }"
+order: 3182462948647723

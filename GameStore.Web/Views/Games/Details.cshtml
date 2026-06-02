@@ -1,0 +1,360 @@
+@model GameDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+    var isWishlisted = ViewBag.IsWishlisted is bool value && value;
+    const string heroFallbackImage = "/images/store-hero-fallback.svg";
+
+    string GetCategoryImage(string? category) => (category ?? string.Empty).Trim().ToLowerInvariant() switch
+    {
+        "adventure" => "/images/categories/adventure.svg",
+        "fps" => "/images/categories/fps.svg",
+        "platformer" => "/images/categories/platformer.svg",
+        "racing" => "/images/categories/racing.svg",
+        "rpg" => "/images/categories/rpg.svg",
+        "simulation" => "/images/categories/simulation.svg",
+        "sports" => "/images/categories/sports.svg",
+        "strategy" => "/images/categories/strategy.svg",
+        _ => heroFallbackImage
+    };
+
+    var detailsFallback = GetCategoryImage(Model.Category);
+    var heroBackgroundImage = string.IsNullOrWhiteSpace(Model.CoverImageUrl) ? detailsFallback : Model.CoverImageUrl;
+}
+
+<style>
+    :root {
+        --steam-blue: #1b2838;
+        --steam-light-blue: #66c0f4;
+        --steam-dark-blue: #0d121a;
+        --steam-green: #a4d007;
+        --steam-grey: #8f98a0;
+    }
+
+    body {
+        background-color: var(--steam-dark-blue);
+        color: #c6d4df;
+    }
+
+    .details-container {
+        max-width: 1100px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    /* ── Hero Section ── */
+    .hero-banner {
+        position: relative;
+        height: 400px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .hero-bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        filter: blur(20px) brightness(0.5);
+        transform: scale(1.1);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        padding: 2rem;
+        background: linear-gradient(to right, rgba(13, 18, 26, 0.9) 30%, transparent 100%);
+    }
+
+    .hero-main-img {
+        width: 460px;
+        height: 215px;
+        object-fit: cover;
+        border-radius: 4px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+    }
+
+    .hero-info {
+        margin-left: 2rem;
+        flex: 1;
+    }
+
+    .game-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 32px;
+        font-weight: 900;
+        color: #fff;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+    .game-meta {
+        font-size: 13px;
+        color: var(--steam-grey);
+        display: flex;
+        gap: 15px;
+        margin-bottom: 1rem;
+    }
+
+    .genre-tag {
+        background: rgba(102, 192, 244, 0.1);
+        color: var(--steam-light-blue);
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    /* ── Layout ── */
+    .main-layout {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 2rem;
+    }
+
+    /* ── Sidebar ── */
+    .buy-box {
+        background: linear-gradient(to right, #16202d 0%, #16202d 100%);
+        padding: 20px;
+        border-radius: 4px;
+        border: 1px solid #2d4a6e;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .details-price {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .price-free { color: var(--steam-green); }
+    .price-paid { color: #fff; }
+
+    .btn-buy {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(to bottom, #75b022 5%, #588a1b 95%);
+        color: #fff;
+        border: none;
+        border-radius: 2px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: filter 0.2s;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-buy:hover {
+        filter: brightness(1.1);
+    }
+
+    .btn-wishlist {
+        display: block;
+        width: 100%;
+        padding: 8px;
+        background: rgba(102, 192, 244, 0.1);
+        color: var(--steam-light-blue);
+        border: 1px solid rgba(102, 192, 244, 0.2);
+        border-radius: 2px;
+        font-size: 12px;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    /* ── Content Sections ── */
+    .section-header {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 14px;
+        text-transform: uppercase;
+        color: #fff;
+        border-bottom: 1px solid var(--steam-light-blue);
+        padding-bottom: 5px;
+        margin-bottom: 1rem;
+        letter-spacing: 1px;
+    }
+
+    .description {
+        line-height: 1.6;
+        font-size: 14px;
+        color: #acb2b8;
+        margin-bottom: 2rem;
+    }
+
+    /* ── System Requirements ── */
+    .sys-req-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        background: rgba(0,0,0,0.2);
+        padding: 1.5rem;
+        border-radius: 4px;
+    }
+
+    .sys-req-col h4 {
+        font-size: 12px;
+        color: var(--steam-grey);
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+    }
+
+    .sys-req-item {
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .sys-req-label {
+        color: var(--steam-grey);
+        font-weight: 700;
+    }
+
+    .sys-req-value {
+        color: #fff;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--steam-grey);
+        text-decoration: none;
+        font-size: 12px;
+        margin-bottom: 1rem;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: #fff;
+    }
+</style>
+
+<div class="details-container">
+    <a asp-action="Index" class="back-link">
+        ← Back to Store
+    </a>
+
+    <div class="hero-banner">
+        <div class="hero-bg" style="background-image: url('@heroBackgroundImage')"></div>
+        <div class="hero-content">
+            <img src="@Model.CoverImageUrl" class="hero-main-img" alt="@Model.Title" onerror="this.onerror=null;this.src='@detailsFallback'" />
+            <div class="hero-info">
+                <h1 class="game-title">@Model.Title</h1>
+                <div class="game-meta">
+                    <span class="genre-tag">@Model.Category</span>
+                    <span>RELEASE DATE: @Model.ReleaseDate.ToString("d MMM, yyyy")</span>
+                </div>
+                <div class="game-meta">
+                    <span>PLATFORMS: @(Model.Platform ?? "PC")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div class="main-content">
+            <h3 class="section-header">About the game</h3>
+            <div class="description">
+                @Model.Description
+            </div>
+
+            <h3 class="section-header">System Requirements</h3>
+            <div class="sys-req-grid">
+                <div class="sys-req-col">
+                    <h4>Minimum</h4>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">OS:</span>
+                        <span class="sys-req-value">@(Model.MinOs ?? "Windows 10")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Processor:</span>
+                        <span class="sys-req-value">@(Model.MinCpu ?? "Intel Core i3")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Memory:</span>
+                        <span class="sys-req-value">@(Model.MinRam ?? "4 GB RAM")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Graphics:</span>
+                        <span class="sys-req-value">@(Model.MinGpu ?? "NVIDIA GeForce GTX 660")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Storage:</span>
+                        <span class="sys-req-value">@(Model.MinStorage ?? "10 GB available space")</span>
+                    </div>
+                </div>
+                <div class="sys-req-col">
+                    <h4>Recommended</h4>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">OS:</span>
+                        <span class="sys-req-value">@(Model.RecOs ?? "Windows 10/11")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Processor:</span>
+                        <span class="sys-req-value">@(Model.RecCpu ?? "Intel Core i5")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Memory:</span>
+                        <span class="sys-req-value">@(Model.RecRam ?? "8 GB RAM")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Graphics:</span>
+                        <span class="sys-req-value">@(Model.RecGpu ?? "NVIDIA GeForce GTX 970")</span>
+                    </div>
+                    <div class="sys-req-item">
+                        <span class="sys-req-label">Storage:</span>
+                        <span class="sys-req-value">@(Model.RecStorage ?? "10 GB available space")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="buy-box">
+                <div class="price-row">
+                    <span class="details-price @(Model.Price == 0 ? "price-free" : "price-paid")">
+                        @(Model.Price == 0 ? "Free to Play" : "$" + Model.Price.ToString("F2"))
+                    </span>
+                </div>
+
+                <form asp-action="Buy" method="post">
+                    <input type="hidden" name="gameId" value="@Model.Id" />
+                    <button type="submit" class="btn-buy">
+                        Buy Now
+                    </button>
+                </form>
+                
+                @if (isWishlisted)
+                {
+                    <form asp-action="RemoveFromWishlist" method="post">
+                        <input type="hidden" name="gameId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                        <button type="submit" class="btn-wishlist">Remove from Wishlist</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="AddToWishlist" method="post">
+                        <input type="hidden" name="gameId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                        <button type="submit" class="btn-wishlist">Add to Wishlist</button>
+                    </form>
+                }
+                
+                <div style="margin-top: 20px; font-size: 11px; color: var(--steam-grey);">
+                    Includes 1 Steam Item
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿using GameStore.Core.Features.Library.Commands;
+using GameStore.Core.Features.Orders.Commands;
 using GameStore.Data.Entities;
 using GameStore.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -7,11 +7,19 @@ namespace GameStore.Service.Implementations;
 
 public class CreateOrderHandler
 {
+    #region Fields
+
     private readonly AppDbContext _db;
-    public CreateOrderHandler(AppDbContext db)
-    {
-        _db = db;
-    }
+
+    #endregion
+
+    #region Constructor
+
+    public CreateOrderHandler(AppDbContext db) => _db = db;
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<Guid> Handle(CreateOrderCommand command)
     {
@@ -34,6 +42,7 @@ public class CreateOrderHandler
             TotalPrice = games.Sum(g => g.Price),
             OrderItems = games.Select(g => new OrderItem
             {
+                Id = Guid.NewGuid(),
                 GameId = g.Id,
                 Price = g.Price
             }).ToList()
@@ -43,4 +52,6 @@ public class CreateOrderHandler
         await _db.SaveChangesAsync();
         return order.Id;
     }
+
+    #endregion
 }

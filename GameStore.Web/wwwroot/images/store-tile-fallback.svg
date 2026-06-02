@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">GameStore tile fallback</title>
+  <desc id="desc">Fallback tile art for missing game and category images.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#153a5d"/>
+      <stop offset="60%" stop-color="#0a1a2c"/>
+      <stop offset="100%" stop-color="#060d16"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="520" cy="82" r="72" fill="#25689d" opacity=".18"/>
+  <circle cx="100" cy="286" r="94" fill="#14466d" opacity=".16"/>
+  <rect x="48" y="42" width="118" height="10" rx="5" fill="#66c0f4" opacity=".16"/>
+  <rect x="48" y="250" width="78" height="10" rx="5" fill="#66c0f4" opacity=".1"/>
+  <text x="48" y="320" fill="#7f96ab" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="2">GAMESTORE</text>
+</svg>

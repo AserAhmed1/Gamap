@@ -1,4 +1,4 @@
-﻿using GameStore.Core.Features.Games.Queries;
+using GameStore.Core.Features.Games.Queries;
 using GameStore.Core.Wrappers;
 using GameStore.Data.Commons;
 using GameStore.Infrastructure.Context;
@@ -8,18 +8,26 @@ namespace GameStore.Service.Implementations;
 
 public class GetGamesHandler
 {
+    #region Fields
+
     private readonly AppDbContext _db;
+
+    #endregion
+
+    #region Constructor
+
     public GetGamesHandler(AppDbContext db) => _db = db;
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<PaginatedResult<GameDto>> Handle(GetGamesQuery query)
     {
-        var q = _db.Games
-            .Where(g => g.IsActive)
-            .Include(g => g.Category)
-            .AsQueryable();
+        var q = _db.Games.Where(g => g.IsActive).Include(g => g.Category).AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Search))
-            q = q.Where(g => g.Title.ToLower().Contains(query.Search.ToLower())); // ← only this one
+            q = q.Where(g => g.Title.ToLower().Contains(query.Search.ToLower()));
 
         if (query.CategoryId.HasValue)
             q = q.Where(g => g.CategoryId == query.CategoryId);
@@ -54,4 +62,6 @@ public class GetGamesHandler
             PageSize = query.PageSize
         };
     }
+
+    #endregion
 }

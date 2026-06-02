@@ -1,0 +1,96 @@
+﻿@model List<OrderDto>
+@{
+    ViewData["Title"] = "Order History";
+}
+
+<div style="background:linear-gradient(135deg,#1a3a52 0%,#0d1b2a 100%); border-bottom:1px solid #2d4a6e; padding:2.5rem 2rem 2rem;">
+    <div style="max-width:1100px; margin:0 auto;">
+        <div style="font-size:11px; color:#66c0f4; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; font-weight:500;">
+            ● Account
+        </div>
+        <h1 style="font-family:'Rajdhani',sans-serif; font-size:36px; font-weight:700; color:#fff; margin:0; text-transform:uppercase; letter-spacing:1px;">
+            Order History
+        </h1>
+        <p style="color:#8f98a0; font-size:14px; margin-top:6px;">
+            @Model.Count order@(Model.Count != 1 ? "s" : "") placed
+        </p>
+    </div>
+</div>
+
+<div style="max-width:1100px; margin:0 auto; padding:2rem;">
+
+    @if (ViewBag.Error is string error)
+    {
+        <div style="background:#3a1a1a; border:1px solid #8b2020; color:#f4b8b8; padding:12px 16px; border-radius:3px; margin-bottom:1.5rem; font-size:13px;">
+            ⚠ @error
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div style="text-align:center; padding:6rem 2rem; color:#8f98a0;">
+            <div style="font-size:48px; margin-bottom:1rem; opacity:0.3;">🧾</div>
+            <p style="font-family:'Rajdhani',sans-serif; font-size:22px; text-transform:uppercase; letter-spacing:1px; color:#4b6074; margin:0;">No orders yet</p>
+            <p style="font-size:13px; margin-top:8px;">Your purchase history will appear here.</p>
+            <a asp-controller="Games" asp-action="Index"
+               style="display:inline-block; margin-top:1.5rem; background:linear-gradient(to bottom,#4c91b3,#2d6a95); color:#fff; padding:10px 28px; border-radius:2px; text-decoration:none; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">
+                Browse Store
+            </a>
+        </div>
+    }
+    else
+    {
+        <div style="font-family:'Rajdhani',sans-serif; font-size:11px; color:#8f98a0; text-transform:uppercase; letter-spacing:1px; margin-bottom:1rem; padding-bottom:8px; border-bottom:1px solid #2d4a6e;">
+            Recent Orders
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:2px;">
+
+            @foreach (var order in Model)
+            {
+                var statusColor = order.Status == "Completed" ? "#a4d007" : order.Status == "Pending" ? "#e89c2a" : "#e24b4a";
+                var statusBg = order.Status == "Completed" ? "rgba(164,208,7,0.12)" : order.Status == "Pending" ? "rgba(232,156,42,0.12)" : "rgba(226,75,74,0.12)";
+
+                <div style="background:#16202d; border:1px solid #2d4a6e; border-radius:3px; display:flex; align-items:stretch; overflow:hidden; transition:border-color .15s;"
+                     onmouseover="this.style.borderColor='#66c0f4'; this.style.background='#1b2838'"
+                     onmouseout="this.style.borderColor='#2d4a6e'; this.style.background='#16202d'">
+
+                    <div style="width:4px; flex-shrink:0; background:@statusColor; opacity:0.8;"></div>
+
+                    <div style="padding:1.1rem 1.5rem; flex:1; display:flex; align-items:center; gap:1rem;">
+                        <div style="width:40px; height:40px; border-radius:3px; background:linear-gradient(135deg,#1a3a6e,#0d2244); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">
+                            🛒
+                        </div>
+                        <div>
+                            <div style="font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; color:#fff; letter-spacing:.5px;">
+                                Order #@order.Id.ToString().Substring(0, 8).ToUpper()
+                            </div>
+                            <div style="font-size:12px; color:#8f98a0; margin-top:3px; text-transform:uppercase; letter-spacing:.5px;">
+                                @order.OrderedAt.ToString("MMM dd, yyyy") &mdash; @order.OrderedAt.ToString("HH:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; padding:0 1.5rem; border-left:1px solid #2d4a6e;">
+                        <span style="background:@statusBg; color:@statusColor; border:1px solid @statusColor; padding:4px 14px; border-radius:2px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px;">
+                            @order.Status
+                        </span>
+                    </div>
+
+                    <div style="display:flex; align-items:center; padding:0 1.8rem; border-left:1px solid #2d4a6e; min-width:110px; justify-content:flex-end;">
+                        @if (order.TotalAmount == 0)
+                        {
+                            <span style="font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; color:#a4d007;">FREE</span>
+                        }
+                        else
+                        {
+                            <span style="font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; color:#acdbf5;">$@order.TotalAmount.ToString("F2")</span>
+                        }
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+</div>

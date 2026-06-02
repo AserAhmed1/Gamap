@@ -1,0 +1,817 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Store";
+    const string heroFallbackImage = "/images/store-hero-fallback.svg";
+    const string tileFallbackImage = "/images/store-tile-fallback.svg";
+
+    string GetCategoryImage(string? category) => (category ?? string.Empty).Trim().ToLowerInvariant() switch
+    {
+        "adventure" => "/images/categories/adventure.svg",
+        "fps" => "/images/categories/fps.svg",
+        "platformer" => "/images/categories/platformer.svg",
+        "racing" => "/images/categories/racing.svg",
+        "rpg" => "/images/categories/rpg.svg",
+        "simulation" => "/images/categories/simulation.svg",
+        "sports" => "/images/categories/sports.svg",
+        "strategy" => "/images/categories/strategy.svg",
+        _ => tileFallbackImage
+    };
+
+    string GetDisplayImage(string? coverImageUrl, string? category, string? title, bool wide = false)
+    {
+        if (string.IsNullOrWhiteSpace(coverImageUrl))
+            return wide ? heroFallbackImage : tileFallbackImage;
+
+        return coverImageUrl;
+    }
+
+    var featured = Model.Games.Take(4).ToList();
+    var deals = Model.Games.Skip(1).ToList();
+    var categories = Model.Games
+        .Where(g => !string.IsNullOrWhiteSpace(g.Category))
+        .GroupBy(g => g.Category)
+        .Select(g =>
+        {
+            var firstGame = g.FirstOrDefault();
+            var fallback = GetCategoryImage(g.Key);
+            var cover = firstGame is null
+                ? fallback
+                : GetDisplayImage(firstGame.CoverImageUrl, firstGame.Category, firstGame.Title);
+            return new
+            {
+                Name = g.Key,
+                Count = g.Count(),
+                Cover = cover,
+                Fallback = fallback
+            };
+        })
+        .OrderBy(g => g.Name)
+        .ToList();
+}
+
+<style>
+    .store-home {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 38px 24px 110px;
+        min-height: calc(100vh - 64px);
+    }
+
+    .home-nav-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 420px;
+        gap: 18px;
+        align-items: center;
+        margin-bottom: 26px;
+        padding: 10px 12px;
+        background: linear-gradient(90deg, rgba(43, 95, 138, 0.8), rgba(25, 55, 89, 0.72));
+        border: 1px solid rgba(102, 192, 244, 0.22);
+        box-shadow: 0 0 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .home-nav-links {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .home-nav-links a {
+        color: #d7e8f5;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .8px;
+        text-decoration: none;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .home-search {
+        display: flex;
+        min-width: 0;
+        background: rgba(11, 24, 39, .7);
+        border: 1px solid rgba(148, 185, 211, .18);
+    }
+
+    .home-search input {
+        height: 34px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #fff;
+        padding: 0 12px;
+        width: 100%;
+    }
+
+    .home-search button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        border: 0;
+        border-radius: 0;
+        color: #fff;
+        text-decoration: none;
+        background: #1999ff;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .store-error {
+        margin-bottom: 18px;
+        padding: 12px 16px;
+        background: rgba(200, 50, 50, .12);
+        border: 1px solid rgba(255, 80, 80, .24);
+        color: #ffabab;
+        font-size: 13px;
+    }
+
+    .home-section {
+        margin-top: 42px;
+    }
+
+    .home-section h2 {
+        color: #fff;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+    }
+
+    .featured-panel {
+        display: grid;
+        grid-template-columns: 1.15fr .85fr;
+        min-height: 330px;
+        background: rgba(8, 18, 32, .86);
+        border: 1px solid rgba(102, 192, 244, .18);
+        box-shadow: 0 18px 60px rgba(0, 0, 0, .46);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .featured-panel::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(120deg, transparent 35%, rgba(102, 192, 244, .08), transparent 62%);
+        transform: translateX(-100%);
+        transition: transform .45s ease;
+        z-index: 3;
+    }
+
+    .featured-panel:hover::before {
+        transform: translateX(100%);
+    }
+
+    .featured-art {
+        position: relative;
+        min-height: 330px;
+        background: linear-gradient(135deg, rgba(15, 52, 82, .8), rgba(3, 10, 18, .95));
+        overflow: hidden;
+    }
+
+    .featured-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .35s ease, visibility .35s ease;
+    }
+
+    .featured-slide.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .featured-slide img,
+    .featured-slide video {
+        width: 100%;
+        height: 100%;
+        min-height: 330px;
+        object-fit: cover;
+        object-position: 36% center;
+        display: block;
+        filter: saturate(1.08) contrast(1.04);
+    }
+
+    .featured-art::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 52%, rgba(8, 18, 32, .92));
+    }
+
+    .featured-arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 4;
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(146, 201, 240, .18);
+        border-radius: 50%;
+        background: rgba(6, 15, 26, .58);
+        color: #fff;
+        font-size: 28px;
+        line-height: 1;
+        transform: translateY(-50%);
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity .2s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .featured-art:hover .featured-arrow {
+        opacity: 1;
+    }
+
+    .featured-arrow:hover {
+        background: rgba(20, 110, 180, .38);
+        border-color: rgba(146, 201, 240, .4);
+    }
+
+    .featured-arrow.prev {
+        left: 16px;
+    }
+
+    .featured-arrow.next {
+        right: 16px;
+    }
+
+    .featured-info {
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        background:
+            radial-gradient(circle at top right, rgba(30, 92, 140, .14), transparent 28%),
+            linear-gradient(180deg, rgba(9, 20, 35, .96), rgba(6, 15, 26, .98));
+    }
+
+    .featured-title {
+        color: #fff;
+        font-size: 30px;
+        line-height: 1.05;
+        margin: 0 0 12px;
+    }
+
+    .featured-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        color: #b8cad8;
+        font-size: 13px;
+    }
+
+    .tag {
+        background: rgba(102, 192, 244, .12);
+        color: #66c0f4;
+        border: 1px solid rgba(102, 192, 244, .18);
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 11px;
+        text-transform: uppercase;
+    }
+
+    .mini-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .mini-grid a,
+    .mini-grid img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        display: block;
+    }
+
+    .mini-grid img {
+        object-fit: cover;
+        background: rgba(255, 255, 255, .04);
+        transition: filter .2s ease, transform .2s ease;
+    }
+
+    .mini-grid a:hover img {
+        filter: brightness(1.12);
+        transform: translateY(-2px);
+    }
+
+    .mini-grid a.active img {
+        outline: 2px solid rgba(102, 192, 244, .55);
+        outline-offset: -2px;
+        filter: brightness(1.08);
+    }
+
+    .price-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .home-price {
+        color: #b8f10d;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        padding: 0 18px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #2a80d7, #06a9f4);
+        color: #fff;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+
+    .featured-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .featured-dot {
+        width: 22px;
+        height: 4px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(102, 192, 244, .2);
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease;
+    }
+
+    .featured-dot.active {
+        background: #54b9ff;
+        transform: scaleX(1.15);
+    }
+
+    .deal-grid,
+    .category-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - (14px * 3)) / 4);
+        gap: 14px;
+    }
+
+    .section-carousel {
+        position: relative;
+    }
+
+    .section-carousel-viewport {
+        overflow: hidden;
+    }
+
+    .section-carousel-track {
+        transition: transform .35s ease;
+        will-change: transform;
+    }
+
+    .section-carousel-arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(146, 201, 240, .18);
+        border-radius: 50%;
+        background: rgba(6, 15, 26, .72);
+        color: #fff;
+        font-size: 28px;
+        line-height: 1;
+        transform: translateY(-50%);
+        cursor: pointer;
+        transition: background .2s ease, border-color .2s ease, opacity .2s ease;
+    }
+
+    .section-carousel-arrow:hover:not(:disabled) {
+        background: rgba(20, 110, 180, .38);
+        border-color: rgba(146, 201, 240, .4);
+    }
+
+    .section-carousel-arrow:disabled {
+        opacity: .28;
+        cursor: default;
+    }
+
+    .section-carousel-arrow.prev {
+        left: -21px;
+    }
+
+    .section-carousel-arrow.next {
+        right: -21px;
+    }
+
+    .deal-card,
+    .category-card {
+        position: relative;
+        min-height: 180px;
+        overflow: hidden;
+        background: rgba(8, 18, 32, .86);
+        border: 1px solid rgba(102, 192, 244, .14);
+        text-decoration: none;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
+        transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+
+    .deal-card:hover,
+    .category-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(102, 192, 244, .46);
+        box-shadow: 0 18px 54px rgba(0, 0, 0, .46), 0 0 28px rgba(0, 180, 255, .16);
+    }
+
+    .deal-card img,
+    .category-card img {
+        width: 100%;
+        height: 128px;
+        object-fit: cover;
+        display: block;
+        opacity: .86;
+    }
+
+    .deal-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: linear-gradient(90deg, rgba(12, 82, 126, .86), rgba(8, 42, 74, .92));
+    }
+
+    .deal-title,
+    .category-title {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .discount {
+        color: #b8f10d;
+        background: rgba(52, 73, 15, .92);
+        padding: 5px 8px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .category-card {
+        min-height: 150px;
+        display: flex;
+        align-items: end;
+    }
+
+    .category-card img {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        filter: saturate(.9);
+    }
+
+    .category-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(16, 124, 173, .28), rgba(8, 38, 63, .88));
+    }
+
+    .category-title {
+        position: relative;
+        z-index: 1;
+        width: 76%;
+        margin: 0 auto 28px;
+        padding: 10px;
+        background: rgba(255, 255, 255, .92);
+        color: #20739b;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .empty-home {
+        padding: 46px;
+        background: rgba(8, 18, 32, .78);
+        border: 1px solid rgba(102, 192, 244, .16);
+        color: #aebdcc;
+    }
+
+    @@media (max-width: 900px) {
+        .home-nav-strip,
+        .featured-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .home-nav-links {
+            overflow-x: auto;
+        }
+
+        .deal-grid,
+        .category-grid {
+            grid-auto-columns: calc((100% - 14px) / 2);
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .store-home {
+            padding: 24px 14px 48px;
+        }
+
+        .deal-grid,
+        .category-grid {
+            grid-auto-columns: 100%;
+        }
+
+        .mini-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-carousel-arrow.prev {
+            left: 8px;
+        }
+
+        .section-carousel-arrow.next {
+            right: 8px;
+        }
+    }
+</style>
+
+<div class="store-home">
+    <div class="home-nav-strip">
+        <div class="home-nav-links">
+            <a asp-action="Index">Featured</a>
+            <a asp-action="Browse">All Products</a>
+            <a asp-action="Browse">Categories</a>
+            <a asp-controller="Library" asp-action="Index">Library</a>
+            <a asp-controller="Orders" asp-action="History">Orders</a>
+        </div>
+        <form class="home-search" asp-action="Browse" method="get">
+            <input name="q" placeholder="Search the store" aria-label="Search the store" />
+            <button type="submit" aria-label="Search">Go</button>
+        </form>
+    </div>
+
+    @if (ViewBag.Error is string error)
+    {
+        <div class="store-error">@error</div>
+    }
+
+    @if (featured.Count == 0)
+    {
+        <div class="empty-home">
+            No games were returned from the API. Start the API project, then refresh this page.
+        </div>
+    }
+    else
+    {
+        var hero = featured[0];
+        <script>
+            const featuredGames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                featured.Select(g => new
+                {
+                    id = g.Id,
+                    title = g.Title,
+                    category = g.Category ?? "Game",
+                    platform = g.Platform ?? "PC",
+                    releaseDate = g.ReleaseDate.ToString("d MMM yyyy"),
+                    price = g.Price,
+                    cover = GetDisplayImage(g.CoverImageUrl, g.Category, g.Title),
+                    hero = GetDisplayImage(g.CoverImageUrl, g.Category, g.Title, true),
+                    video = g.VideoUrl ?? ""
+                })
+            ));
+        </script>
+
+        <section class="home-section" style="margin-top:0;">
+            <h2>Featured &amp; Recommended</h2>
+            <div class="featured-panel">
+                <div class="featured-art">
+                    @for (int i = 0; i < featured.Count; i++)
+                    {
+                        var game = featured[i];
+                        var heroImage = GetDisplayImage(game.CoverImageUrl, game.Category, game.Title, true);
+                        var heroFallbackForGame = GetCategoryImage(game.Category);
+
+                        <a asp-action="Details" asp-route-id="@game.Id" class="featured-slide @(i == 0 ? "active" : "")" data-featured-slide="@i">
+                            @if (!string.IsNullOrWhiteSpace(game.VideoUrl))
+                            {
+                                <video src="@game.VideoUrl"
+                                       autoplay
+                                       muted
+                                       loop
+                                       playsinline
+                                       poster="@heroFallbackImage"
+                                       onerror="this.onerror=null;this.removeAttribute('src');this.setAttribute('poster', '@heroFallbackImage');this.load();"></video>
+                            }
+                            else
+                            {
+                                <img src="@heroImage"
+                                     alt="@game.Title"
+                                     onerror="this.onerror=null;this.src='@heroFallbackForGame';" />
+                            }
+                        </a>
+                    }
+
+                    <button type="button" class="featured-arrow prev" onclick="moveFeatured(-1)" aria-label="Previous featured game">&#8249;</button>
+                    <button type="button" class="featured-arrow next" onclick="moveFeatured(1)" aria-label="Next featured game">&#8250;</button>
+                </div>
+                <div class="featured-info">
+                    <div>
+                        <h1 class="featured-title" id="featured-title">@hero.Title</h1>
+                        <div class="featured-meta" id="featured-meta">
+                            <span class="tag">@hero.Category</span>
+                            <span class="tag">@(hero.Platform ?? "PC")</span>
+                            <span class="tag">@hero.ReleaseDate.ToString("d MMM yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="mini-grid">
+                        @for (int i = 0; i < featured.Count; i++)
+                        {
+                            var game = featured[i];
+                            var thumbImage = GetDisplayImage(game.CoverImageUrl, game.Category, game.Title);
+                            var thumbFallbackForGame = GetCategoryImage(game.Category);
+                            <a asp-action="Details" asp-route-id="@game.Id" class="@(i == 0 ? "active" : "")" data-featured-thumb="@i" onmouseenter="setFeatured(@i)" onfocus="setFeatured(@i)">
+                                <img src="@thumbImage"
+                                     alt="@game.Title"
+                                     onerror="this.onerror=null;this.src='@thumbFallbackForGame';" />
+                            </a>
+                        }
+                    </div>
+                    <div class="price-line">
+                        <span class="home-price" id="featured-price">@(hero.Price == 0 ? "Free" : "$" + hero.Price.ToString("F2"))</span>
+                        <a asp-action="Details" asp-route-id="@hero.Id" class="home-button" id="featured-button">View Details</a>
+                    </div>
+                </div>
+            </div>
+            <div class="featured-dots">
+                @for (int i = 0; i < featured.Count; i++)
+                {
+                    <button type="button" class="featured-dot @(i == 0 ? "active" : "")" data-featured-dot="@i" onclick="setFeatured(@i)" aria-label="Go to featured game @(i + 1)"></button>
+                }
+            </div>
+        </section>
+
+        <section class="home-section">
+            <h2>Discounts &amp; Events</h2>
+            <div class="section-carousel" data-carousel>
+                <button type="button" class="section-carousel-arrow prev" data-carousel-prev aria-label="Previous deals">&#8249;</button>
+                <div class="section-carousel-viewport">
+                    <div class="deal-grid section-carousel-track" data-carousel-track>
+                        @foreach (var game in deals)
+                        {
+                            var dealImage = GetDisplayImage(game.CoverImageUrl, game.Category, game.Title);
+                            var dealFallbackForGame = GetCategoryImage(game.Category);
+                            <a asp-action="Details" asp-route-id="@game.Id" class="deal-card">
+                                <img src="@dealImage"
+                                     alt="@game.Title"
+                                     onerror="this.onerror=null;this.src='@dealFallbackForGame';" />
+                                <div class="deal-body">
+                                    <span class="deal-title">@game.Title</span>
+                                    <span class="discount">@(game.Price == 0 ? "Free" : "-25%")</span>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                </div>
+                <button type="button" class="section-carousel-arrow next" data-carousel-next aria-label="Next deals">&#8250;</button>
+            </div>
+        </section>
+
+        <section class="home-section">
+            <h2>Browse By Category</h2>
+            <div class="section-carousel" data-carousel>
+                <button type="button" class="section-carousel-arrow prev" data-carousel-prev aria-label="Previous categories">&#8249;</button>
+                <div class="section-carousel-viewport">
+                    <div class="category-grid section-carousel-track" data-carousel-track>
+                        @foreach (var category in categories)
+                        {
+                            <a asp-action="Browse" asp-route-genre="@category.Name" class="category-card">
+                                <img src="@category.Cover"
+                                     alt="@category.Name"
+                                     onerror="this.onerror=null;this.src='@category.Fallback';" />
+                                <span class="category-title">@category.Name</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+                <button type="button" class="section-carousel-arrow next" data-carousel-next aria-label="Next categories">&#8250;</button>
+            </div>
+        </section>
+    }
+</div>
+
+<script>
+    (function () {
+        const games = typeof featuredGames !== 'undefined' ? featuredGames : [];
+        const slides = Array.from(document.querySelectorAll('[data-featured-slide]'));
+        const thumbs = Array.from(document.querySelectorAll('[data-featured-thumb]'));
+        const dots = Array.from(document.querySelectorAll('[data-featured-dot]'));
+        const titleEl = document.getElementById('featured-title');
+        const metaEl = document.getElementById('featured-meta');
+        const priceEl = document.getElementById('featured-price');
+        const buttonEl = document.getElementById('featured-button');
+        let current = 0;
+        let featuredTimer;
+        const featuredIntervalMs = 12000;
+
+        function scheduleFeatured() {
+            window.clearInterval(featuredTimer);
+            featuredTimer = window.setInterval(() => renderFeatured(current + 1), featuredIntervalMs);
+        }
+
+        function renderFeatured(index) {
+            if (!games.length) return;
+
+            current = (index + games.length) % games.length;
+            const game = games[current];
+
+            slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === current));
+            thumbs.forEach((thumb, thumbIndex) => thumb.classList.toggle('active', thumbIndex === current));
+            dots.forEach((dot, dotIndex) => dot.classList.toggle('active', dotIndex === current));
+
+            if (titleEl) titleEl.textContent = game.title;
+            if (metaEl) {
+                metaEl.innerHTML =
+                    `<span class="tag">${game.category}</span>` +
+                    `<span class="tag">${game.platform}</span>` +
+                    `<span class="tag">${game.releaseDate}</span>`;
+            }
+            if (priceEl) priceEl.textContent = Number(game.price) === 0 ? 'Free' : '$' + Number(game.price).toFixed(2);
+            if (buttonEl) buttonEl.href = `/Games/Details/${game.id}`;
+        }
+
+        window.setFeatured = function (index) {
+            renderFeatured(index);
+            scheduleFeatured();
+        };
+
+        window.moveFeatured = function (delta) {
+            renderFeatured(current + delta);
+            scheduleFeatured();
+        };
+
+        if (games.length) {
+            renderFeatured(0);
+            scheduleFeatured();
+        }
+
+        function getVisibleItems() {
+            if (window.innerWidth <= 560) return 1;
+            if (window.innerWidth <= 900) return 2;
+            return 4;
+        }
+
+        document.querySelectorAll('[data-carousel]').forEach(carousel => {
+            const viewport = carousel.querySelector('.section-carousel-viewport');
+            const track = carousel.querySelector('[data-carousel-track]');
+            const items = Array.from(track.children);
+            const prev = carousel.querySelector('[data-carousel-prev]');
+            const next = carousel.querySelector('[data-carousel-next]');
+            let startIndex = 0;
+
+            function renderCarousel() {
+                const visible = getVisibleItems();
+                const maxStart = Math.max(0, items.length - visible);
+                startIndex = Math.min(startIndex, maxStart);
+                const firstItem = items[0];
+                const itemWidth = firstItem ? firstItem.getBoundingClientRect().width : 0;
+                const gap = parseFloat(window.getComputedStyle(track).columnGap || window.getComputedStyle(track).gap || '0');
+                const offset = startIndex * (itemWidth + gap);
+                track.style.transform = `translateX(-${offset}px)`;
+                prev.disabled = startIndex === 0;
+                next.disabled = startIndex >= maxStart;
+                prev.style.display = items.length > visible ? '' : 'none';
+                next.style.display = items.length > visible ? '' : 'none';
+            }
+
+            prev.addEventListener('click', () => {
+                const visible = getVisibleItems();
+                startIndex = Math.max(0, startIndex - visible);
+                renderCarousel();
+            });
+
+            next.addEventListener('click', () => {
+                const visible = getVisibleItems();
+                const maxStart = Math.max(0, items.length - visible);
+                startIndex = Math.min(maxStart, startIndex + visible);
+                renderCarousel();
+            });
+
+            window.addEventListener('resize', renderCarousel);
+            renderCarousel();
+        });
+    })();
+</script>

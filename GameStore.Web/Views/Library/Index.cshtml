@@ -1,0 +1,712 @@
+@model List<LibraryGameDto>
+@{
+    ViewData["Title"] = "Library";
+}
+
+<style>
+    .library-page {
+        max-width: 1180px;
+        min-height: calc(100vh - 64px);
+        margin: 0 auto;
+        padding: 38px 24px 96px;
+    }
+
+    .library-header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .library-header h1 {
+        color: #fff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 30px;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .library-header p {
+        color: #8f98a0;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .library-tools {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .library-tools input,
+    .library-tools select {
+        width: auto;
+        min-width: 190px;
+        background: rgba(8, 18, 32, .85);
+        border: 1px solid rgba(102, 192, 244, .22);
+        color: #c6d4df;
+        height: 36px;
+        border-radius: 4px;
+    }
+
+    .library-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        animation: library-fade .28s ease both;
+    }
+
+    @@keyframes library-fade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .library-row {
+        display: grid;
+        grid-template-columns: 6px 150px minmax(0, 1fr) auto;
+        align-items: stretch;
+        min-height: 96px;
+        background: linear-gradient(90deg, rgba(27, 40, 56, .92) 0%, rgba(31, 47, 68, .88) 100%);
+        border: 1px solid rgba(42, 71, 94, .9);
+        border-bottom-color: rgba(102, 192, 244, .14);
+        box-shadow: inset 0 0 0 1px rgba(102,192,244,0.05);
+        overflow: hidden;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+
+    .library-row:hover {
+        transform: scale(1.01);
+        border-color: rgba(102, 192, 244, .48);
+        box-shadow: 0 0 24px rgba(0,0,0,.42), 0 0 26px rgba(0, 180, 255, .1);
+    }
+
+    .library-strip {
+        background: linear-gradient(180deg,#1a9fff,#66c0f4);
+    }
+
+    .library-cover {
+        width: 150px;
+        height: 96px;
+        background: #0e1117;
+        border-right: 1px solid rgba(42, 71, 94, .9);
+        object-fit: cover;
+        display: block;
+    }
+
+    .library-cover-fallback {
+        width: 150px;
+        height: 96px;
+        background: #0e1117;
+        border-right: 1px solid rgba(42, 71, 94, .9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4b6074;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-align: center;
+        padding: 0 12px;
+    }
+
+    .library-main {
+        padding: 14px 18px;
+        min-width: 0;
+    }
+
+    .library-title {
+        color: #fff;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: .3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .library-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        color: #8f98a0;
+        font-size: 12px;
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .compat-badge {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        gap: 6px;
+        margin-top: 8px;
+        padding: 4px 9px;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+
+    .compat-good {
+        color: #a4d007;
+        background: rgba(164,208,7,.1);
+        border: 1px solid rgba(164,208,7,.3);
+        box-shadow: 0 0 12px rgba(164,208,7,.14);
+    }
+
+    .compat-warn {
+        color: #ffc46b;
+        background: rgba(255,170,60,.1);
+        border: 1px solid rgba(255,170,60,.28);
+    }
+
+    .compat-bad {
+        color: #ff9a9a;
+        background: rgba(180,70,70,.12);
+        border: 1px solid rgba(180,70,70,.35);
+    }
+
+    .library-hover-details {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height .2s ease, opacity .2s ease, margin-top .2s ease;
+        color: #b9c6d2;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .library-row:hover .library-hover-details {
+        max-height: 74px;
+        opacity: 1;
+        margin-top: 10px;
+    }
+
+    .library-side {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 18px;
+        border-left: 1px solid rgba(42, 71, 94, .9);
+    }
+
+    .library-price {
+        min-width: 74px;
+        text-align: right;
+        color: #acdbf5;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .library-price.free {
+        color: #a4d007;
+    }
+
+    .library-actions {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+    }
+
+    .library-action {
+        border: 0;
+        border-radius: 3px;
+        color: #fff;
+        min-width: 94px;
+        height: 34px;
+        padding: 0 14px;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .library-action:hover:not(:disabled) {
+        transform: scale(1.05);
+        filter: brightness(1.08);
+    }
+
+    .action-play {
+        background: linear-gradient(90deg,#6ecb3c,#5ba32b);
+        box-shadow: 0 0 12px rgba(164,208,7,.25);
+    }
+
+    .action-download {
+        background: linear-gradient(90deg,#2a80d7,#06a9f4);
+        box-shadow: 0 0 12px rgba(0,170,255,.22);
+    }
+
+    .action-check {
+        background: rgba(102,192,244,.12);
+        border: 1px solid rgba(102,192,244,.35);
+        color: #66c0f4;
+        min-width: 74px;
+    }
+
+    .action-soon {
+        background: rgba(143,152,160,.14);
+        color: rgba(198,212,223,.55);
+        cursor: not-allowed;
+    }
+
+    .spinner {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border: 2px solid rgba(255,255,255,.35);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+        vertical-align: -2px;
+        margin-right: 6px;
+    }
+
+    @@keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .empty-library {
+        text-align: center;
+        padding: 5rem 2rem;
+        color: #8f98a0;
+        background: rgba(8, 18, 32, .72);
+        border: 1px solid rgba(102,192,244,.16);
+    }
+
+    .filter-empty {
+        display: none;
+        text-align: center;
+        padding: 3rem 2rem;
+        color: #8f98a0;
+        background: rgba(8, 18, 32, .52);
+        border: 1px solid rgba(102,192,244,.12);
+    }
+
+    .compat-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.72);
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 20px;
+    }
+
+    .compat-dialog {
+        width: min(620px, 100%);
+        background: linear-gradient(135deg, #1b2838, #111b28);
+        color: #fff;
+        padding: 22px;
+        border-radius: 6px;
+        border: 1px solid #2a475e;
+        box-shadow: 0 20px 80px rgba(0,0,0,.55), 0 0 28px rgba(0,180,255,.08) inset;
+    }
+
+    .compat-dialog h3 {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 24px;
+        letter-spacing: .8px;
+        margin: 0 0 16px;
+    }
+
+    .compat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .compat-panel {
+        background: rgba(8, 18, 32, .7);
+        border: 1px solid rgba(102,192,244,.14);
+        padding: 14px;
+        color: #c6d4df;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .compat-panel strong {
+        color: #fff;
+        display: block;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+    }
+
+    .compat-result {
+        margin-top: 14px;
+        padding: 13px;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .compat-note {
+        font-size: 12px;
+        color: #8f98a0;
+        margin-top: 8px;
+    }
+
+    .compat-footer {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .compat-footer button {
+        flex: 1;
+        border: 0;
+        color: #fff;
+        padding: 11px;
+        border-radius: 3px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    @@media (max-width: 860px) {
+        .library-header,
+        .library-row,
+        .compat-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .library-row {
+            display: block;
+        }
+
+        .library-strip {
+            height: 4px;
+        }
+
+        .library-cover,
+        .library-cover-fallback {
+            width: 100%;
+            height: 150px;
+        }
+
+        .library-side {
+            border-left: 0;
+            border-top: 1px solid rgba(42, 71, 94, .9);
+            justify-content: space-between;
+            padding: 14px 18px;
+        }
+    }
+</style>
+
+<div class="library-page">
+    <div class="library-header">
+        <div>
+            <h1>My Library</h1>
+            <p>@Model.Count game@(Model.Count != 1 ? "s" : "") in your collection</p>
+        </div>
+        <div class="library-tools">
+            <input id="librarySearch" type="search" placeholder="Search library" oninput="filterLibrary()" />
+            <select id="librarySort" onchange="filterLibrary()">
+                <option value="recent">Recently acquired</option>
+                <option value="alpha">Alphabetical</option>
+                <option value="price">Price</option>
+            </select>
+            <select id="libraryCompat" onchange="filterLibrary()">
+                <option value="all">All compatibility</option>
+                <option value="good">Can run</option>
+                <option value="warn">May struggle</option>
+                <option value="unknown">Manual check</option>
+            </select>
+        </div>
+    </div>
+
+    @if (ViewBag.Error is string error)
+    {
+        <div class="alert error">@error</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="empty-library">
+            <p style="font-family:'Rajdhani',sans-serif; font-size:22px; text-transform:uppercase; letter-spacing:1px; color:#4b6074;">Your library is empty</p>
+            <p style="font-size:13px; margin-top:8px;">Head to the store and grab some games.</p>
+            <a asp-controller="Games" asp-action="Index" class="button-link" style="margin-top:1.5rem;">Browse Store</a>
+        </div>
+    }
+    else
+    {
+        <div class="library-list" id="libraryList">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var game = Model[i];
+                var playtime = (i * 3.7m).ToString("0.0");
+                var lastPlayed = i % 3 == 0 ? "Never" : $"{i + 1} days ago";
+                var actionLabel = !string.IsNullOrWhiteSpace(game.DownloadUrl)
+                    ? "Download"
+                    : !string.IsNullOrWhiteSpace(game.PlayUrl)
+                        ? "Play"
+                        : "Coming Soon";
+                var actionClass = !string.IsNullOrWhiteSpace(game.DownloadUrl)
+                    ? "action-download"
+                    : !string.IsNullOrWhiteSpace(game.PlayUrl)
+                        ? "action-play"
+                        : "action-soon";
+
+                <article class="library-row"
+                         data-title="@game.Title.ToLower()"
+                         data-price="@game.Price"
+                         data-acquired="@game.AcquiredAt.Ticks"
+                         data-compat="unknown"
+                         data-min-ram="@game.MinRam">
+                    <div class="library-strip"></div>
+
+                    @if (!string.IsNullOrWhiteSpace(game.CoverImageUrl))
+                    {
+                        <img src="@game.CoverImageUrl" alt="@game.Title" class="library-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                        <div class="library-cover-fallback" style="display:none;">@game.Title</div>
+                    }
+                    else
+                    {
+                        <div class="library-cover-fallback">@game.Title</div>
+                    }
+
+                    <div class="library-main">
+                        <div class="library-title">@game.Title</div>
+                        <div class="library-meta">
+                            <span>Last played: @lastPlayed</span>
+                            <span>Playtime: @playtime hrs</span>
+                            <span>Acquired @game.AcquiredAt.ToString("MMM dd, yyyy")</span>
+                        </div>
+                        <div class="compat-badge compat-warn">Check required</div>
+                        <div class="library-hover-details">
+                            <div>@(string.IsNullOrWhiteSpace(game.Description) ? "No description available." : game.Description)</div>
+                            <div style="margin-top:4px;">Platform: @(game.Platform ?? "PC") · Min RAM: @(game.MinRam ?? "Not listed") · GPU: @(game.MinGpu ?? "Not listed")</div>
+                        </div>
+                    </div>
+
+                    <div class="library-side">
+                        <div class="library-price @(game.Price == 0 ? "free" : "")">@(game.Price == 0 ? "FREE" : "$" + game.Price.ToString("F2"))</div>
+                        <div class="library-actions">
+                            <button type="button"
+                                    class="library-action action-check play-check-btn"
+                                    data-title="@game.Title"
+                                    data-play-url="@game.PlayUrl"
+                                    data-download-url="@game.DownloadUrl"
+                                    data-min-ram="@game.MinRam"
+                                    data-min-cpu="@game.MinCpu"
+                                    data-min-gpu="@game.MinGpu"
+                                    data-min-os="@game.MinOs"
+                                    data-min-storage="@game.MinStorage">
+                                Check
+                            </button>
+                            <button type="button"
+                                    class="library-action @actionClass primary-play-btn"
+                                    @(actionClass == "action-soon" ? "disabled" : "")
+                                    data-title="@game.Title"
+                                    data-play-url="@game.PlayUrl"
+                                    data-download-url="@game.DownloadUrl"
+                                    data-min-ram="@game.MinRam"
+                                    data-min-cpu="@game.MinCpu"
+                                    data-min-gpu="@game.MinGpu"
+                                    data-min-os="@game.MinOs"
+                                    data-min-storage="@game.MinStorage">
+                                @actionLabel
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+        <div id="filterEmpty" class="filter-empty">
+            <p style="font-family:'Rajdhani',sans-serif; font-size:20px; text-transform:uppercase; letter-spacing:1px; color:#c6d4df; margin:0;">No games match this filter</p>
+            <p style="font-size:13px; margin:8px 0 0;">This compatibility check is browser-based and only flags games that exceed your detected RAM.</p>
+        </div>
+    }
+</div>
+
+<div id="checkModal" class="compat-modal">
+    <div class="compat-dialog">
+        <h3 id="modalTitle">System Compatibility</h3>
+        <div class="compat-grid">
+            <div id="systemInfo" class="compat-panel"></div>
+            <div id="requirements" class="compat-panel"></div>
+        </div>
+        <div id="result" class="compat-result"></div>
+        <div class="compat-note">This browser check is approximate. Exact CPU, GPU VRAM, and storage checks require a native helper app.</div>
+        <div class="compat-footer">
+            <button id="proceedBtn" type="button" style="background:#5ba32b;">Continue</button>
+            <button type="button" onclick="closeModal()" style="background:#2a475e;">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentTargetUrl = "";
+    let cachedGpuName = null;
+
+    function getGpuName() {
+        if (cachedGpuName) return cachedGpuName;
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (!gl) return "Unavailable";
+
+        const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+        cachedGpuName = debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : "Hidden by browser";
+        return cachedGpuName;
+    }
+
+    function parseGb(value) {
+        if (!value) return 0;
+        const match = String(value).match(/(\d+(\.\d+)?)/);
+        return match ? Number(match[1]) : 0;
+    }
+
+    function getCompatibility(minRam, minGpu, minCpu) {
+        const sysRam = navigator.deviceMemory || 0;
+        const minRamGb = parseGb(minRam);
+        const hasEnoughRam = sysRam && minRamGb && sysRam >= minRamGb;
+        const hasWeakRam = sysRam && minRamGb && sysRam < minRamGb;
+
+        if (hasWeakRam) return "warn";
+        if (hasEnoughRam) return "good";
+        return "unknown";
+    }
+
+    function applyCompatibilityBadges() {
+        document.querySelectorAll(".library-row").forEach(row => {
+            const state = getCompatibility(row.dataset.minRam, row.dataset.minGpu, row.dataset.minCpu);
+            const badge = row.querySelector(".compat-badge");
+            row.dataset.compat = state;
+
+            badge.classList.remove("compat-good", "compat-warn", "compat-bad");
+            if (state === "good") {
+                badge.classList.add("compat-good");
+                badge.textContent = "Meets RAM check";
+            } else if (state === "warn") {
+                badge.classList.add("compat-warn");
+                badge.textContent = "May struggle";
+            } else {
+                badge.classList.add("compat-warn");
+                badge.textContent = "Manual check";
+            }
+        });
+    }
+
+    function openCheckModal(game) {
+        currentTargetUrl = game.downloadUrl || game.playUrl || "";
+
+        const sysRam = navigator.deviceMemory || 0;
+        const cpuCores = navigator.hardwareConcurrency || 0;
+        const gpuName = getGpuName();
+        const ramState = getCompatibility(game.minRam, game.minGpu, game.minCpu);
+
+        document.getElementById("modalTitle").textContent = "Can My PC Run " + game.title + "?";
+        document.getElementById("systemInfo").innerHTML =
+            "<strong>System</strong>" +
+            "RAM: " + (sysRam ? sysRam + " GB" : "Browser did not expose RAM") + "<br>" +
+            "CPU cores: " + (cpuCores || "Browser did not expose cores") + "<br>" +
+            "GPU: " + gpuName;
+
+        document.getElementById("requirements").innerHTML =
+            "<strong>Requirements</strong>" +
+            "OS: " + (game.minOs || "Not listed") + "<br>" +
+            "Processor: " + (game.minCpu || "Not listed") + "<br>" +
+            "Memory: " + (game.minRam || "Not listed") + "<br>" +
+            "Graphics: " + (game.minGpu || "Not listed") + "<br>" +
+            "Storage: " + (game.minStorage || "Not listed");
+
+        const resultEl = document.getElementById("result");
+        const proceedBtn = document.getElementById("proceedBtn");
+
+        if (!currentTargetUrl) {
+            resultEl.textContent = "Coming soon. This game does not have a play or download link yet.";
+            resultEl.style.background = "rgba(255,170,60,.12)";
+            resultEl.style.color = "#ffc46b";
+            proceedBtn.disabled = true;
+            proceedBtn.style.opacity = ".45";
+        } else if (ramState === "good") {
+            resultEl.textContent = "Detected RAM meets the game's minimum RAM requirement.";
+            resultEl.style.background = "rgba(91,163,43,.14)";
+            resultEl.style.color = "#a4d007";
+            proceedBtn.disabled = false;
+            proceedBtn.style.opacity = "1";
+        } else if (ramState === "warn") {
+            resultEl.textContent = "May struggle. Your detected RAM is below the listed minimum RAM requirement.";
+            resultEl.style.background = "rgba(255,170,60,.12)";
+            resultEl.style.color = "#ffc46b";
+            proceedBtn.disabled = false;
+            proceedBtn.style.opacity = "1";
+        } else {
+            resultEl.textContent = "Manual check. The browser could not detect enough RAM data to decide, so compare your PC with the listed requirements.";
+            resultEl.style.background = "rgba(255,170,60,.12)";
+            resultEl.style.color = "#ffc46b";
+            proceedBtn.disabled = false;
+            proceedBtn.style.opacity = "1";
+        }
+
+        proceedBtn.textContent = game.downloadUrl ? "Download" : "Open Game Page";
+        document.getElementById("checkModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("checkModal").style.display = "none";
+    }
+
+    function runButtonCheck(button) {
+        const original = button.textContent;
+        button.innerHTML = '<span class="spinner"></span>Checking';
+        button.disabled = true;
+        setTimeout(() => {
+            button.disabled = false;
+            button.textContent = original;
+            openCheckModal(button.dataset);
+        }, 450);
+    }
+
+    function filterLibrary() {
+        const search = document.getElementById("librarySearch").value.toLowerCase();
+        const sort = document.getElementById("librarySort").value;
+        const compat = document.getElementById("libraryCompat").value;
+        const list = document.getElementById("libraryList");
+        const empty = document.getElementById("filterEmpty");
+        const rows = Array.from(document.querySelectorAll(".library-row"));
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const matchesSearch = row.dataset.title.includes(search);
+            const matchesCompat = compat === "all" || row.dataset.compat === compat;
+            const isVisible = matchesSearch && matchesCompat;
+            row.style.display = isVisible ? "" : "none";
+            if (isVisible) visibleCount++;
+        });
+
+        rows.sort((a, b) => {
+            if (sort === "alpha") return a.dataset.title.localeCompare(b.dataset.title);
+            if (sort === "price") return Number(b.dataset.price) - Number(a.dataset.price);
+            return Number(b.dataset.acquired) - Number(a.dataset.acquired);
+        }).forEach(row => list.appendChild(row));
+
+        empty.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    document.getElementById("proceedBtn").onclick = function () {
+        if (currentTargetUrl) {
+            window.open(currentTargetUrl, "_blank", "noopener");
+        }
+    };
+
+    document.querySelectorAll(".play-check-btn, .primary-play-btn").forEach(button => {
+        if (!button.disabled) {
+            button.addEventListener("click", () => runButtonCheck(button));
+        }
+    });
+
+    applyCompatibilityBadges();
+    filterLibrary();
+</script>

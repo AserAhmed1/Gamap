@@ -1,0 +1,38 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+  body:
+    type: json
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"success\",\r
+
+      \    \"message\": \"Game details retrieved\",\r
+
+      \    \"data\": {\r
+
+      \        \"id\": \"a536bb0b-d055-407a-b086-2b44beb4ceaa\",\r
+
+      \        \"title\": \"Hades Updated\",\r
+
+      \        \"description\": \"Updated description.\",\r
+
+      \        \"price\": 19.99,\r
+
+      \        \"releaseDate\": \"2020-09-17T00:00:00\",\r
+
+      \        \"category\": \"RPG\"\r
+
+      \    },\r
+
+      \    \"errors\": null\r
+
+      }"
+order: 1776163488817

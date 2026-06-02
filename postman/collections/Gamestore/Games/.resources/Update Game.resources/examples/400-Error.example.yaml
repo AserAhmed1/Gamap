@@ -1,0 +1,17 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: |-
+      {
+          "status": "error",
+          "message": "Invalid Id",
+          "data": null,
+          "errors": null
+      }
+order: 4360519405260671

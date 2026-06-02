@@ -1,0 +1,207 @@
+@model UserProfileDto
+@{
+    ViewData["Title"] = "Profile";
+    var initial = string.IsNullOrWhiteSpace(Model.DisplayName) ? "U" : Model.DisplayName.Substring(0, 1).ToUpper();
+}
+
+<style>
+    .profile-page {
+        max-width: 1120px;
+        min-height: calc(100vh - 64px);
+        margin: 0 auto;
+        padding: 48px 24px 110px;
+    }
+
+    .profile-hero {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 24px;
+        align-items: center;
+        padding: 28px;
+        background: linear-gradient(135deg, rgba(14, 33, 52, .92), rgba(8, 16, 30, .88));
+        border: 1px solid rgba(102, 192, 244, .24);
+        box-shadow: 0 22px 70px rgba(0,0,0,.44), 0 0 38px rgba(0,180,255,.08) inset;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .profile-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 35%, rgba(102,192,244,.1), transparent 62%);
+        transform: translateX(-80%);
+        animation: profile-scan 5s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    @@keyframes profile-scan {
+        0%, 70% { transform: translateX(-80%); opacity: .2; }
+        100% { transform: translateX(80%); opacity: .8; }
+    }
+
+    .profile-avatar {
+        width: 112px;
+        height: 112px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1a6aff, #00d4ff);
+        border: 1px solid rgba(160, 220, 255, .55);
+        box-shadow: 0 0 28px rgba(0, 145, 255, .42);
+        color: #fff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 42px;
+        font-weight: 900;
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-name {
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-name h1 {
+        color: #fff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 34px;
+        margin-bottom: 8px;
+        letter-spacing: 1px;
+    }
+
+    .profile-status {
+        color: #a4d007;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0 18px;
+        background: linear-gradient(90deg, #2a80d7, #06a9f4);
+        color: #fff;
+        border-radius: 4px;
+        text-decoration: none;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        box-shadow: 0 0 18px rgba(0, 145, 255, .25);
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .profile-panel {
+        min-height: 150px;
+        padding: 20px;
+        background: rgba(8, 18, 32, .78);
+        border: 1px solid rgba(102, 192, 244, .16);
+        box-shadow: 0 14px 40px rgba(0,0,0,.28);
+    }
+
+    .profile-panel-label {
+        color: rgba(198,212,223,.58);
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .profile-panel-value {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-wide {
+        grid-column: 1 / -1;
+        min-height: 220px;
+    }
+
+    @@media (max-width: 760px) {
+        .profile-hero, .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="profile-page">
+    <section class="profile-hero">
+        <div class="profile-avatar" style="cursor:pointer; position:relative; overflow:hidden;" onclick="document.getElementById('avatar-input').click()">
+            @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+            {
+                <img src="@Model.AvatarUrl" style="width:112px; height:112px; object-fit:cover; border-radius:10px;" />
+            }
+            else
+            {
+                @initial
+            }
+            <div style="position:absolute; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .2s; border-radius:10px; font-size:12px; color:#fff; font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:1px;"
+                 onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0'">
+                CHANGE
+            </div>
+        </div>
+
+        <form asp-action="UploadAvatar" method="post" enctype="multipart/form-data" style="display:none;">
+            <input type="file" id="avatar-input" name="avatar" accept="image/*"
+                   onchange="this.closest('form').submit()" />
+        </form>
+        <div class="profile-name">
+            <h1>@Model.DisplayName</h1>
+            <div class="profile-status">Online now</div>
+        </div>
+        <div class="profile-actions">
+            <a asp-action="Edit" class="profile-button">Edit Profile</a>
+            <a asp-controller="Wishlist" asp-action="Index" class="profile-button">Wishlist</a>
+        </div>
+    </section>
+
+    <section class="profile-grid">
+        <div class="profile-panel">
+            <div class="profile-panel-label">Username</div>
+            <div class="profile-panel-value">@Model.Username</div>
+        </div>
+        <div class="profile-panel">
+            <div class="profile-panel-label">Email</div>
+            <div class="profile-panel-value">@Model.Email</div>
+        </div>
+        <div class="profile-panel">
+            <div class="profile-panel-label">Member Since</div>
+            <div class="profile-panel-value">@Model.CreatedAt.ToString("MMM dd, yyyy")</div>
+        </div>
+        <div class="profile-panel profile-wide">
+            <div class="profile-panel-label">Profile Overview</div>
+            <div class="profile-panel-value" style="font-size:15px; color:#c6d4df; line-height:1.7;">
+                Your GameStore profile is active. Use the wishlist to save games before buying, and use the library to see purchased titles.
+            </div>
+        </div>
+    </section>
+</div>

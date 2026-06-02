@@ -1,0 +1,39 @@
+@model RegisterUserRequest
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="glass rounded-4 p-4 p-md-5 text-white">
+            <h2 class="h3 fw-semibold mb-1">Create account</h2>
+            <div class="text-muted-2 mb-4">Register to save your profile and buy games.</div>
+
+            <form asp-action="Register" method="post" class="vstack gap-3">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-warning"></div>
+
+                <div>
+                    <label class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                    <span asp-validation-for="Email" class="text-warning small"></span>
+                </div>
+
+                <div>
+                    <label class="form-label">Username</label>
+                    <input asp-for="Username" class="form-control" placeholder="username" />
+                    <span asp-validation-for="Username" class="text-warning small"></span>
+                </div>
+
+                <div>
+                    <label class="form-label">Display name</label>
+                    <input asp-for="DisplayName" class="form-control" placeholder="Your name" />
+                    <span asp-validation-for="DisplayName" class="text-warning small"></span>
+                </div>
+
+                <div class="d-flex gap-2 pt-2">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                    <a asp-action="Login" class="btn btn-outline-light">Already have an account?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

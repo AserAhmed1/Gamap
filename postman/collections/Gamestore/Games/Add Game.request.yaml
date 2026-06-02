@@ -1,0 +1,19 @@
+$kind: http-request
+name: Add Game
+url: https://localhost:7271/Games/add
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"status\": \"success\",\r
+
+    \  \"message\": \"Game created\",\r
+
+    \  \"data\": \"guid هنا\",\r
+
+    \  \"errors\": null\r
+
+    }"
+examples: .resources/Add Game.resources/examples
+order: 3974833440292980

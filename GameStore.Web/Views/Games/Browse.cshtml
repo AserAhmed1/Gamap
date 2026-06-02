@@ -1,0 +1,849 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "All Products";
+    var initialSearch = Context.Request.Query["q"].ToString();
+    var initialGenre = Context.Request.Query["genre"].ToString();
+    const string tileFallbackImage = "/images/store-tile-fallback.svg";
+
+    string GetCategoryImage(string? category) => (category ?? string.Empty).Trim().ToLowerInvariant() switch
+    {
+        "adventure" => "/images/categories/adventure.svg",
+        "fps" => "/images/categories/fps.svg",
+        "platformer" => "/images/categories/platformer.svg",
+        "racing" => "/images/categories/racing.svg",
+        "rpg" => "/images/categories/rpg.svg",
+        "simulation" => "/images/categories/simulation.svg",
+        "sports" => "/images/categories/sports.svg",
+        "strategy" => "/images/categories/strategy.svg",
+        _ => tileFallbackImage
+    };
+}
+
+<style>
+    /* ── Hero Banner ── */
+    .hero {
+        position: relative;
+        padding: 3.5rem 2.5rem 3rem;
+        background: linear-gradient(160deg, rgba(0,30,80,0.2) 0%, rgba(0,5,20,0.1) 100%);
+        backdrop-filter: blur(28px);
+        border-bottom: 1px solid rgba(102,192,244,0.12);
+        overflow: hidden;
+    }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,212,255,0.6), rgba(102,192,244,0.8), rgba(0,212,255,0.6), transparent);
+            animation: hero-line 4s ease-in-out infinite;
+        }
+
+    @@keyframes hero-line {
+        0%, 100% {
+            opacity: 0.4;
+        }
+
+        50% {
+            opacity: 1;
+        }
+    }
+
+    .hero-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .hero-eyebrow {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 10px;
+        color: var(--neon);
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 18px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon));
+        }
+
+    .hero-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 38px;
+        font-weight: 900;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        line-height: 1.1;
+        text-shadow: 0 0 40px rgba(102,192,244,0.2);
+    }
+
+        .hero-title span {
+            color: var(--neon);
+            text-shadow: 0 0 30px var(--neon-glow), 0 0 60px rgba(102,192,244,0.3);
+        }
+
+    .hero-sub {
+        font-size: 13px;
+        color: rgba(198,212,223,0.5);
+        margin-top: 10px;
+        letter-spacing: 0.5px;
+    }
+
+    /* ── User Chip ── */
+    .user-chip {
+        background: rgba(8, 20, 45, 0.25);
+        backdrop-filter: blur(28px);
+        border: 1px solid rgba(102,192,244,0.25);
+        border-radius: 8px;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 4px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(102,192,244,0.05) inset;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #1a6aff, #003080);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        color: #fff;
+        font-size: 17px;
+        box-shadow: 0 0 15px rgba(26,106,255,0.5);
+        border: 1px solid rgba(102,192,244,0.3);
+    }
+
+    .user-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: #fff;
+    }
+
+    .user-status {
+        font-size: 10px;
+        color: #a4d007;
+        letter-spacing: 1px;
+        margin-top: 2px;
+    }
+
+    /* ── Layout ── */
+    .store-layout {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 2.5rem 2.5rem;
+        display: flex;
+        gap: 2rem;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+        width: 230px;
+        flex-shrink: 0;
+    }
+
+    .sidebar-inner {
+        background: rgba(6, 14, 32, 0.2);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(102,192,244,0.3);
+        border-radius: 10px;
+        overflow: hidden;
+        position: sticky;
+        top: 80px;
+        box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03) inset;
+    }
+
+    .sidebar-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(102,192,244,0.1);
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: rgba(102,192,244,0.6);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        background: rgba(0,40,100,0.08);
+    }
+
+    .sidebar-section {
+        padding: 16px 18px;
+        border-bottom: 1px solid rgba(102,192,244,0.07);
+    }
+
+    .sidebar-label {
+        font-size: 9px;
+        color: rgba(143,152,160,0.7);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        display: block;
+        margin-bottom: 10px;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 600;
+    }
+
+    /* Glassmorphism inputs */
+    .glass-input {
+        width: 100%;
+        background: rgba(0,15,45,0.3);
+        border: 1px solid rgba(102,192,244,0.2);
+        border-radius: 6px;
+        color: #c6d4df;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-family: 'Noto Sans', sans-serif;
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        backdrop-filter: blur(10px);
+    }
+
+        .glass-input:focus {
+            border-color: rgba(102,192,244,0.6);
+            box-shadow: 0 0 15px rgba(102,192,244,0.15), 0 0 0 1px rgba(102,192,244,0.1) inset;
+        }
+
+        .glass-input::placeholder {
+            color: rgba(143,152,160,0.5);
+        }
+
+    /* Custom checkboxes and radios */
+    .filter-label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        cursor: pointer;
+        font-size: 12px;
+        color: rgba(198,212,223,0.75);
+        padding: 4px 0;
+        transition: color 0.15s;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+        .filter-label:hover {
+            color: var(--neon);
+        }
+
+        .filter-label input {
+            accent-color: #00d4ff;
+            width: 13px;
+            height: 13px;
+            cursor: pointer;
+        }
+
+    .glass-select {
+        width: 100%;
+        background: rgba(0,15,45,0.3);
+        border: 1px solid rgba(102,192,244,0.2);
+        border-radius: 6px;
+        color: #c6d4df;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 600;
+        outline: none;
+        backdrop-filter: blur(10px);
+        cursor: pointer;
+        transition: border-color 0.2s;
+        letter-spacing: 0.5px;
+    }
+
+        .glass-select:focus {
+            border-color: rgba(102,192,244,0.5);
+        }
+
+    /* ── Main content ── */
+    .store-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .section-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(102,192,244,0.1);
+    }
+
+    .section-title {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: rgba(198,212,223,0.6);
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 16px;
+            background: linear-gradient(180deg, #00d4ff, #1a6aff);
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(0,212,255,0.6);
+            display: inline-block;
+        }
+
+    .game-count {
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 11px;
+        color: rgba(102,192,244,0.5);
+        letter-spacing: 1px;
+    }
+
+    /* ── Games Grid ── */
+    .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+    }
+
+    /* ── Game Card ── */
+    .game-card {
+        background: rgba(6, 14, 32, 0.18);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(102,192,244,0.25);
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.25s cubic-bezier(0.23,1,0.32,1), border-color 0.25s, box-shadow 0.25s, filter .25s;
+        cursor: pointer;
+        position: relative;
+        display: block;
+    }
+
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            filter: brightness(1.08);
+            border-color: rgba(102,192,244,0.58);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,212,255,0.28), 0 0 42px rgba(102,192,244,0.22) inset, 0 0 28px rgba(0,180,255,.18);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 0%, transparent 42%, rgba(102,192,244,.16) 50%, transparent 58%, transparent 100%);
+            opacity: 0;
+            transform: translateX(-45%);
+            transition: transform .34s ease, opacity .2s ease;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+            transform: translateX(45%);
+        }
+
+        /* Hover overlay */
+        .game-card::after {
+            content: 'View Details →';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 100, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 5;
+            pointer-events: none;
+            backdrop-filter: blur(2px);
+        }
+
+        .game-card:hover::after {
+            opacity: 1;
+        }
+
+    /* Card banner */
+    .card-banner {
+        height: 120px;
+        position: relative;
+        overflow: hidden;
+        background: #0d1a33;
+    }
+
+    .game-card-link {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .card-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .game-card:hover .card-banner img {
+        transform: scale(1.08);
+    }
+
+    .card-banner::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: linear-gradient(transparent, rgba(6, 14, 32, 0.95));
+        z-index: 1;
+    }
+
+    .platform-badge {
+        position: absolute;
+        bottom: 8px;
+        right: 10px;
+        z-index: 2;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .card-banner-text {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 20px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 4px;
+        opacity: 0.25;
+        position: relative;
+        z-index: 1;
+        user-select: none;
+    }
+
+    .card-genre-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+        background: rgba(0,20,60,0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(102,192,244,0.35);
+        color: var(--neon);
+        padding: 3px 9px;
+        border-radius: 4px;
+        font-size: 9px;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 0 0 8px rgba(102,192,244,0.5);
+    }
+
+    /* Card body */
+    .card-body {
+        padding: 12px 14px 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-title {
+        font-size: 14px;
+        font-weight: 500;
+        color: rgba(255,255,255,0.9);
+        margin: 0 0 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-family: 'Rajdhani', sans-serif;
+        letter-spacing: 0.5px;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .card-price {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+        .card-price.free {
+            color: #a4d007;
+            text-shadow: 0 0 10px rgba(164,208,7,0.4);
+        }
+
+        .card-price.paid {
+            color: var(--neon);
+            text-shadow: 0 0 10px rgba(102,192,244,0.3);
+        }
+
+    /* Buttons */
+    .btn-primary {
+        background: linear-gradient(135deg, rgba(0,100,220,0.8), rgba(0,60,160,0.8));
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(102,192,244,0.4);
+        color: #fff;
+        padding: 6px 14px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 10px;
+        font-family: 'Rajdhani', sans-serif;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-block;
+        box-shadow: 0 0 12px rgba(0,100,255,0.2);
+    }
+
+    .wishlist-mini {
+        background: rgba(102,192,244,0.08);
+        border: 1px solid rgba(102,192,244,0.28);
+        color: var(--neon);
+        padding: 6px 9px;
+        border-radius: 5px;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .wishlist-mini.active {
+        background: rgba(164,208,7,0.14);
+        border-color: rgba(164,208,7,0.42);
+        color: #a4d007;
+    }
+
+    .card-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        z-index: 6;
+    }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, rgba(0,150,255,0.9), rgba(0,100,220,0.9));
+            border-color: rgba(0,212,255,0.7);
+            box-shadow: 0 0 20px rgba(0,150,255,0.4), 0 0 40px rgba(0,100,255,0.15);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        .btn-primary button {
+            background: none;
+            border: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            padding: 0;
+            letter-spacing: inherit;
+        }
+
+    /* ── No results ── */
+    .no-results {
+        display: none;
+        text-align: center;
+        padding: 6rem 2rem;
+        color: rgba(75, 96, 116, 0.6);
+    }
+
+        .no-results p:first-child {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .no-results p:last-child {
+            font-size: 13px;
+        }
+
+    /* ── Error alert ── */
+    .store-error {
+        background: rgba(200,50,50,0.1);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,80,80,0.25);
+        border-left: 3px solid #ff5050;
+        color: #ff9090;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+        font-size: 13px;
+    }
+</style>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-inner">
+        <div>
+            <div class="hero-eyebrow">Store</div>
+            <h1 class="hero-title">All <span>Products</span></h1>
+            <p class="hero-sub">
+                @if (Model.CurrentUserId is null)
+                {
+                    <text>Search and filter the full catalog</text>
+                }
+                else
+                {
+                    <text>Find your next game, @Model.CurrentDisplayName</text>
+                }
+            </p>
+        </div>
+
+        @if (Model.CurrentUserId is not null)
+        {
+            <div class="user-chip">
+                <div class="avatar">@Model.CurrentDisplayName?[0]</div>
+                <div>
+                    <div class="user-name">@Model.CurrentDisplayName</div>
+                    <div class="user-status">● Online</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Store Layout -->
+<div class="store-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-inner">
+
+            <div class="sidebar-header">Filter & Search</div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Search</span>
+                <input type="text" id="search-input" placeholder="Search games..." value="@initialSearch"
+                       class="glass-input" oninput="filterGames()" />
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Genre</span>
+                <div id="genre-filters" style="display:flex; flex-direction:column; gap:2px;">
+                    <label class="filter-label">
+                        <input type="checkbox" value="all" @(string.IsNullOrWhiteSpace(initialGenre) ? "checked" : "") onchange="filterGames()" class="genre-cb" /> All
+                    </label>
+                    @foreach (var genre in Model.Games.Select(g => g.Category).Distinct())
+                    {
+                        <label class="filter-label">
+                            <input type="checkbox" value="@genre" @(string.Equals(initialGenre, genre, StringComparison.OrdinalIgnoreCase) ? "checked" : "") onchange="filterGames()" class="genre-cb" /> @genre
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">Price</span>
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                    <label class="filter-label"><input type="radio" name="price" value="all" checked onchange="filterGames()" /> All Prices</label>
+                    <label class="filter-label"><input type="radio" name="price" value="free" onchange="filterGames()" /> Free</label>
+                    <label class="filter-label"><input type="radio" name="price" value="under10" onchange="filterGames()" /> Under $10</label>
+                    <label class="filter-label"><input type="radio" name="price" value="under25" onchange="filterGames()" /> Under $25</label>
+                    <label class="filter-label"><input type="radio" name="price" value="over25" onchange="filterGames()" /> $25 &amp; Above</label>
+                </div>
+            </div>
+
+            <div class="sidebar-section" style="border-bottom:none;">
+                <span class="sidebar-label">Sort By</span>
+                <select id="sort-select" class="glass-select" onchange="filterGames()">
+                    <option value="default">Featured</option>
+                    <option value="price-asc">Price: Low → High</option>
+                    <option value="price-desc">Price: High → Low</option>
+                    <option value="name-asc">Name: A–Z</option>
+                    <option value="name-desc">Name: Z–A</option>
+                </select>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="store-main">
+
+        @if (ViewBag.Error is string error)
+        {
+            <div class="store-error">⚠ @error</div>
+        }
+
+        <div class="section-bar">
+            <div class="section-title">All Products</div>
+            <span id="game-count" class="game-count">@Model.Games.Count games</span>
+        </div>
+
+        <div id="games-grid" class="games-grid">
+            @foreach (var game in Model.Games)
+            {
+                var bannerBg = game.Category switch
+                {
+                    "RPG" => "linear-gradient(135deg, rgba(80,0,120,0.8), rgba(30,0,60,0.95))",
+                    "FPS" => "linear-gradient(135deg, rgba(140,20,20,0.8), rgba(60,0,0,0.95))",
+                    "Strategy" => "linear-gradient(135deg, rgba(0,80,30,0.8), rgba(0,40,10,0.95))",
+                    "Platformer" => "linear-gradient(135deg, rgba(0,40,120,0.8), rgba(0,10,60,0.95))",
+                    "Sports" => "linear-gradient(135deg, rgba(0,80,80,0.8), rgba(0,40,40,0.95))",
+                    _ => "linear-gradient(135deg, rgba(40,30,0,0.8), rgba(20,15,0,0.95))"
+                };
+                var textColor = game.Category switch
+                {
+                    "RPG" => "rgba(180,80,255,0.6)",
+                    "FPS" => "rgba(255,60,60,0.6)",
+                    "Strategy" => "rgba(60,200,60,0.6)",
+                    "Platformer" => "rgba(60,140,255,0.6)",
+                    "Sports" => "rgba(60,220,200,0.6)",
+                    _ => "rgba(220,180,60,0.6)"
+                };
+                var bannerFallback = GetCategoryImage(game.Category);
+                <article class="game-card"
+                         data-title="@game.Title.ToLower()"
+                         data-genre="@game.Category"
+                         data-price="@game.Price">
+
+                    <a asp-action="Details" asp-route-id="@game.Id" class="game-card-link">
+                        <div class="card-banner" style="background:@bannerBg;">
+                            <img src="@game.CoverImageUrl" alt="@game.Title" onerror="this.onerror=null;this.src='@bannerFallback'" />
+                            <span class="card-genre-badge">@game.Category</span>
+                            <div class="platform-badge">PC</div>
+                        </div>
+
+                        <div class="card-body">
+                            <h3 class="card-title">@game.Title</h3>
+                        </div>
+                    </a>
+
+                    <div class="card-body" style="padding-top:0;">
+                        <div class="card-footer">
+                            <span class="card-price @(game.Price == 0 ? "free" : "paid")">
+                                @(game.Price == 0 ? "Free" : "$" + game.Price.ToString("F2"))
+                            </span>
+
+                            <div class="card-actions">
+                                <a asp-action="Details" asp-route-id="@game.Id" class="btn-primary">Details</a>
+                                @if (Model.WishlistGameIds.Contains(game.Id))
+                                {
+                                    <form asp-action="RemoveFromWishlist" method="post" style="margin:0;">
+                                        <input type="hidden" name="gameId" value="@game.Id" />
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                        <button type="submit" class="wishlist-mini active">Saved</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="AddToWishlist" method="post" style="margin:0;">
+                                        <input type="hidden" name="gameId" value="@game.Id" />
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                        <button type="submit" class="wishlist-mini">Wishlist</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div id="no-results" class="no-results">
+            <p>No Games Found</p>
+            <p>Try adjusting your filters.</p>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    function filterGames() {
+        const search = document.getElementById('search-input').value.toLowerCase();
+        const priceFilter = document.querySelector('input[name="price"]:checked').value;
+        const sortVal = document.getElementById('sort-select').value;
+
+        const genreCbs = [...document.querySelectorAll('.genre-cb:checked')];
+        const allChecked = genreCbs.some(cb => cb.value === 'all');
+        const selectedGenres = genreCbs.map(cb => cb.value);
+
+        let cards = [...document.querySelectorAll('.game-card')];
+
+        cards.forEach(card => {
+            const title = card.dataset.title;
+            const genre = card.dataset.genre;
+            const price = parseFloat(card.dataset.price);
+
+            const matchSearch = title.includes(search);
+            const matchGenre = allChecked || selectedGenres.includes(genre);
+            const matchPrice =
+                priceFilter === 'all' ? true :
+                priceFilter === 'free' ? price === 0 :
+                priceFilter === 'under10' ? price < 10 :
+                priceFilter === 'under25' ? price < 25 :
+                priceFilter === 'over25' ? price >= 25 : true;
+
+            card.style.display = (matchSearch && matchGenre && matchPrice) ? '' : 'none';
+        });
+
+        const visible = cards.filter(c => c.style.display !== 'none');
+        const grid = document.getElementById('games-grid');
+
+        visible.sort((a, b) => {
+            const pa = parseFloat(a.dataset.price), pb = parseFloat(b.dataset.price);
+            const ta = a.dataset.title, tb = b.dataset.title;
+            if (sortVal === 'price-asc') return pa - pb;
+            if (sortVal === 'price-desc') return pb - pa;
+            if (sortVal === 'name-asc') return ta.localeCompare(tb);
+            if (sortVal === 'name-desc') return tb.localeCompare(ta);
+            return 0;
+        }).forEach(card => grid.appendChild(card));
+
+        document.getElementById('game-count').textContent = visible.length + ' games';
+        document.getElementById('no-results').style.display = visible.length === 0 ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.genre-cb').forEach(cb => {
+        cb.addEventListener('change', function () {
+            if (this.value === 'all' && this.checked) {
+                document.querySelectorAll('.genre-cb:not([value="all"])').forEach(c => c.checked = false);
+            } else if (this.value !== 'all') {
+                document.querySelector('.genre-cb[value="all"]').checked = false;
+            }
+            filterGames();
+        });
+    });
+
+    filterGames();
+</script>

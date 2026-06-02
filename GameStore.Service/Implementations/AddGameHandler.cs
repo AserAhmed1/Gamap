@@ -1,21 +1,31 @@
-﻿using FluentValidation;
+using FluentValidation;
 using GameStore.Core.Features.Games.Commands;
 using GameStore.Data.Commons;
 using GameStore.Data.Entities;
 using GameStore.Infrastructure.Context;
 
-namespace GameStore.Service.Implementations;  // ← add namespace, remove the self-import
+namespace GameStore.Service.Implementations;
 
 public sealed class AddGameHandler
 {
+    #region Fields
+
     private readonly AppDbContext _db;
     private readonly IValidator<CreateGameRequest> _validator;
+
+    #endregion
+
+    #region Constructor
 
     public AddGameHandler(AppDbContext db, IValidator<CreateGameRequest> validator)
     {
         _db = db;
         _validator = validator;
     }
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<Guid> Handle(AddGameCommand command)
     {
@@ -29,7 +39,7 @@ public sealed class AddGameHandler
             Price = command.Request.Price,
             CategoryId = command.Request.CategoryId,
             ReleaseDate = DateTime.UtcNow,
-            CoverImageUrl = "",
+            CoverImageUrl = string.Empty,
             IsActive = true
         };
 
@@ -37,4 +47,6 @@ public sealed class AddGameHandler
         await _db.SaveChangesAsync();
         return game.Id;
     }
+
+    #endregion
 }

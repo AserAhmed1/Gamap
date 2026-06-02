@@ -1,0 +1,5 @@
+$kind: http-request
+url: ""
+method: GET
+examples: .resources/Get Game By id.resources/examples
+order: 4503374877341533

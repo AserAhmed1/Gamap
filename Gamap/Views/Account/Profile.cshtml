@@ -1,0 +1,57 @@
+@using GameStore.Data.Commons
+@model UpdateUserRequest
+
+@{
+    var profile = ViewBag.Profile as UserDto;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass rounded-4 p-4 p-md-5 text-white">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+                <div>
+                    <h2 class="h3 fw-semibold mb-1">My profile</h2>
+                    @if (profile != null)
+                    {
+                        <div class="text-muted-2 small">
+                            UserId: <span class="text-white">@profile.Id</span>
+                            <span class="mx-2">•</span>
+                            Created: <span class="text-white">@profile.CreatedAt</span>
+                        </div>
+                    }
+                </div>
+                <a asp-controller="Store" asp-action="Games" class="btn btn-outline-light">Browse games</a>
+            </div>
+
+            <form asp-action="Profile" method="post" class="vstack gap-3">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-warning"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-warning small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input asp-for="Username" class="form-control" />
+                        <span asp-validation-for="Username" class="text-warning small"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label">Display name</label>
+                    <input asp-for="DisplayName" class="form-control" />
+                    <span asp-validation-for="DisplayName" class="text-warning small"></span>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+

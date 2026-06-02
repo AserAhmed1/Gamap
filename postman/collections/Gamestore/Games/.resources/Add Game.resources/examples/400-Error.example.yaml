@@ -1,0 +1,25 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+  body:
+    type: json
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: |-
+      {
+          "status": "error",
+          "message": "Invalid request body",
+          "data": null,
+          "errors": [
+              "Title is required",
+              "'Title' must not be empty.",
+              "Description is required",
+              "'Description' must not be empty."
+          ]
+      }
+order: 3548097134407186

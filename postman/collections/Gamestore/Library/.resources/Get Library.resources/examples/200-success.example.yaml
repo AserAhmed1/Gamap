@@ -1,0 +1,21 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"success\",\r
+
+      \    \"message\": \"OK\",\r
+
+      \    \"data\": [],\r
+
+      \    \"errors\": null\r
+
+      }"
+order: 1776169627314

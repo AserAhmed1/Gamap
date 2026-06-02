@@ -1,0 +1,842 @@
+﻿    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>@ViewData["Title"] - GameStore</title>
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+        <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Noto+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+        <style>
+            :root {
+                --glass: rgba(8, 16, 35, 0.22);
+                --glass-border: rgba(102, 192, 244, 0.25);
+                --glass-highlight: rgba(102, 192, 244, 0.06);
+                --neon: #66c0f4;
+                --neon2: #00d4ff;
+                --neon-glow: rgba(102, 192, 244, 0.5);
+                --neon-green: #a4d007;
+                --accent-hot: #ff6b35;
+                --bg-void: #020810;
+                --text: #c6d4df;
+                --text-bright: #ffffff;
+                --blur-heavy: blur(28px);
+                --blur-medium: blur(12px);
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                perspective: 800px;
+                background: var(--bg-void);
+                color: var(--text);
+                font-family: 'Noto Sans', sans-serif;
+                min-height: 100vh;
+                overflow-x: hidden;
+                cursor: auto;
+            }
+
+            /* ── Deep space background ── */
+            #bg-canvas {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 0;
+            }
+
+            /* ── Iron Man Cursor ── */
+            #ironman-cursor {
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+                transform: translate(-50%, -50%);
+                transition: transform 0.05s linear;
+                display: none;
+            }
+
+            /* ── Glassmorphism Navbar ── */
+            .topbar {
+                position: sticky;
+                top: 0;
+                z-index: 500;
+                background: rgba(2, 8, 16, 0.35);
+                backdrop-filter: var(--blur-heavy);
+                -webkit-backdrop-filter: var(--blur-heavy);
+                border-bottom: 1px solid var(--glass-border);
+                box-shadow: 0 4px 40px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(102,192,244,0.08) inset;
+            }
+
+            .nav {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                height: 64px;
+                padding: 0 2.5rem;
+                max-width: 1300px;
+                margin: 0 auto;
+            }
+
+            .nav-user {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 160px;
+                justify-content: flex-end;
+            }
+
+            .nav-avatar {
+                width: 34px;
+                height: 34px;
+                border-radius: 6px;
+                background: linear-gradient(135deg, #1a6aff, #00d4ff);
+                color: #fff;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-family: 'Orbitron', sans-serif;
+                font-size: 14px;
+                font-weight: 800;
+                box-shadow: 0 0 18px rgba(0, 145, 255, .48);
+                border: 1px solid rgba(102, 192, 244, .45);
+            }
+
+            .nav-user-meta {
+                display: flex;
+                flex-direction: column;
+                line-height: 1.1;
+                min-width: 0;
+            }
+
+            .nav-user-name {
+                color: #fff;
+                font-family: 'Rajdhani', sans-serif;
+                font-size: 13px;
+                font-weight: 800;
+                letter-spacing: .8px;
+                text-transform: uppercase;
+                max-width: 120px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .nav-user-status {
+                color: #a4d007;
+                font-family: 'Rajdhani', sans-serif;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+
+            .brand {
+                font-family: 'Orbitron', sans-serif;
+                font-size: 20px;
+                font-weight: 900;
+                text-decoration: none;
+                letter-spacing: 3px;
+                text-transform: uppercase;
+                position: relative;
+            }
+
+                .brand .g1 {
+                    color: #fff;
+                }
+
+                .brand .g2 {
+                    color: var(--neon);
+                    text-shadow: 0 0 20px var(--neon-glow), 0 0 40px rgba(102,192,244,0.3);
+                }
+
+                .brand::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -2px;
+                    left: 0;
+                    right: 0;
+                    height: 1px;
+                    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+                    animation: scan 3s ease-in-out infinite;
+                }
+
+            @@keyframes scan {
+                0%, 100% {
+                    opacity: 0.3
+                }
+
+                50% {
+                    opacity: 1
+                }
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 2px;
+                align-items: center;
+            }
+
+                .nav-links a, .nav-links .link-button {
+                    color: rgba(198, 212, 223, 0.7);
+                    text-decoration: none;
+                    background: none;
+                    border: none;
+                    cursor: pointer;
+                    font-size: 11px;
+                    font-family: 'Rajdhani', sans-serif;
+                    font-weight: 600;
+                    padding: 7px 14px;
+                    border-radius: 4px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.5px;
+                    transition: all 0.2s;
+                    position: relative;
+                    overflow: hidden;
+                }
+
+                    .nav-links a::before {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        background: rgba(102,192,244,0.07);
+                        opacity: 0;
+                        transition: opacity 0.2s;
+                        border-radius: 4px;
+                    }
+
+                    .nav-links a:hover::before {
+                        opacity: 1;
+                    }
+
+                    .nav-links a:hover {
+                        color: var(--neon);
+                        text-shadow: 0 0 10px var(--neon-glow);
+                    }
+
+            .nav-logout {
+                background: rgba(102,192,244,0.05) !important;
+                border: 1px solid rgba(102,192,244,0.2) !important;
+                color: var(--text) !important;
+                padding: 6px 16px !important;
+                border-radius: 4px !important;
+                transition: all 0.2s !important;
+            }
+
+                .nav-logout:hover {
+                    background: rgba(102,192,244,0.15) !important;
+                    border-color: var(--neon) !important;
+                    color: var(--neon) !important;
+                    box-shadow: 0 0 15px rgba(102,192,244,0.2) !important;
+                }
+
+            /* ── Main content ── */
+            main {
+                position: relative;
+                z-index: 1;
+            }
+
+            /* ── Alert flash messages ── */
+            .flash-success {
+                background: rgba(164, 208, 7, 0.08);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(164,208,7,0.3);
+                border-left: 3px solid #a4d007;
+                color: #a4d007;
+                padding: 12px 2rem;
+                font-size: 13px;
+                text-align: center;
+                letter-spacing: .3px;
+            }
+
+            .flash-error {
+                background: rgba(255, 80, 80, 0.08);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255,80,80,0.3);
+                border-left: 3px solid #ff5050;
+                color: #ff9090;
+                padding: 12px 2rem;
+                font-size: 13px;
+                text-align: center;
+                letter-spacing: .3px;
+            }
+
+            /* ── Footer ── */
+            footer {
+                position: relative;
+                z-index: 1;
+                text-align: center;
+                padding: 2rem;
+                color: rgba(102,192,244,0.25);
+                font-size: 11px;
+                font-family: 'Rajdhani', sans-serif;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                border-top: 1px solid rgba(102,192,244,0.07);
+                margin-top: 3rem;
+            }
+
+                footer span {
+                    color: rgba(102,192,244,0.5);
+                }
+
+            /* ── Scrollbar ── */
+            ::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: #020810;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: rgba(102,192,244,0.3);
+                border-radius: 3px;
+            }
+
+                ::-webkit-scrollbar-thumb:hover {
+                    background: rgba(102,192,244,0.6);
+                }
+
+            /* ── Scanline overlay ── */
+            body::after {
+                content: '';
+                position: fixed;
+                inset: 0;
+                background: repeating-linear-gradient( 0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px );
+                pointer-events: none;
+                z-index: 9998;
+            }
+        </style>
+    </head>
+    <body>
+
+        <!-- Deep space particle canvas -->
+        <canvas id="bg-canvas"></canvas>
+
+        <!-- Iron Man Cursor Wrapper — contains fist + palm/beam modes -->
+        <div id="ironman-cursor" style="position:fixed;pointer-events:none;z-index:9999;left:-200px;top:-200px;transform:translate(-50%,-50%);will-change:transform,left,top;">
+
+            <!-- FIST MODE (default) -->
+            <svg id="fist-svg" width="58" height="68" viewBox="0 0 58 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <filter id="fglow"><feGaussianBlur stdDeviation="2.5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                    <filter id="fglow2"><feGaussianBlur stdDeviation="4" /></filter>
+                    <radialGradient id="reactorGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#00ffff" />
+                        <stop offset="60%" stop-color="#0080ff" />
+                        <stop offset="100%" stop-color="#003080" stop-opacity="0" />
+                    </radialGradient>
+                </defs>
+                <!-- Glow halo -->
+                <ellipse cx="29" cy="60" rx="20" ry="6" fill="rgba(0,100,255,0.18)" filter="url(#fglow2)" />
+                <!-- Wrist plate -->
+                <rect x="11" y="51" width="36" height="15" rx="3.5" fill="rgba(8,18,48,0.96)" stroke="#1a6aff" stroke-width="1.3" />
+                <rect x="16" y="53" width="26" height="11" rx="2" fill="rgba(0,80,200,0.1)" stroke="rgba(80,160,255,0.3)" stroke-width="0.7" />
+                <!-- Wrist reactor -->
+                <ellipse cx="29" cy="58" rx="4" ry="3" fill="rgba(0,200,255,0.25)" />
+                <ellipse cx="29" cy="58" rx="2.5" ry="1.8" fill="#00d4ff" opacity="0.8">
+                    <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
+                </ellipse>
+                <!-- Palm plate -->
+                <rect x="6" y="29" width="46" height="24" rx="5" fill="rgba(8,18,48,0.96)" stroke="#1a6aff" stroke-width="1.4" />
+                <rect x="11" y="33" width="36" height="16" rx="2.5" fill="rgba(0,70,190,0.1)" stroke="rgba(80,150,255,0.25)" stroke-width="0.7" />
+                <!-- Palm arc reactor -->
+                <circle cx="29" cy="41" r="7" fill="rgba(0,130,255,0.08)" stroke="#0088ff" stroke-width="1" filter="url(#fglow)" />
+                <circle cx="29" cy="41" r="4.5" fill="url(#reactorGrad)" opacity="0.9">
+                    <animate attributeName="r" values="4.5;5.2;4.5" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="29" cy="41" r="2.2" fill="#00e5ff">
+                    <animate attributeName="opacity" values="0.7;1;0.7" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <!-- Hex detail lines -->
+                <line x1="13" y1="34" x2="22" y2="34" stroke="rgba(0,180,255,0.35)" stroke-width="0.7" />
+                <line x1="36" y1="34" x2="45" y2="34" stroke="rgba(0,180,255,0.35)" stroke-width="0.7" />
+                <line x1="13" y1="48" x2="22" y2="48" stroke="rgba(0,180,255,0.35)" stroke-width="0.7" />
+                <line x1="36" y1="48" x2="45" y2="48" stroke="rgba(0,180,255,0.35)" stroke-width="0.7" />
+                <!-- Index finger -->
+                <rect x="7" y="10" width="10" height="21" rx="4" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.3" />
+                <rect x="9" y="12" width="6" height="7" rx="2" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <rect x="9" y="21" width="6" height="7" rx="2" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <!-- Middle finger (tallest) -->
+                <rect x="20" y="5" width="10" height="26" rx="4" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.3" />
+                <rect x="22" y="7" width="6" height="8" rx="2" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <rect x="22" y="17" width="6" height="8" rx="2" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <!-- Ring finger -->
+                <rect x="33" y="7" width="10" height="24" rx="4" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.3" />
+                <rect x="35" y="9" width="6" height="8" rx="2" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <rect x="35" y="19" width="6" height="8" rx="2" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <!-- Pinky -->
+                <rect x="46" y="13" width="8" height="18" rx="3.5" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.2" />
+                <rect x="48" y="15" width="4" height="6" rx="1.5" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+                <rect x="48" y="23" width="4" height="6" rx="1.5" fill="rgba(0,100,255,0.12)" stroke="rgba(100,180,255,0.3)" stroke-width="0.6" />
+            </svg>
+
+            <!-- PALM / BEAM MODE (triple-click) — hidden by default, fist rotated face-up -->
+            <svg id="beam-svg" width="58" height="80" viewBox="0 0 58 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:none;position:absolute;top:0;left:0;">
+                <defs>
+                    <filter id="beamBlur"><feGaussianBlur stdDeviation="5" /></filter>
+                    <filter id="beamBlur2"><feGaussianBlur stdDeviation="2" /></filter>
+                    <radialGradient id="beamCore" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="40%" stop-color="#00eeff" />
+                        <stop offset="100%" stop-color="#0040ff" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="beamGrad" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#00eeff" stop-opacity="0.9" />
+                        <stop offset="100%" stop-color="#00eeff" stop-opacity="0" />
+                    </linearGradient>
+                </defs>
+                <!-- Wrist (bottom in palm-up view) -->
+                <rect x="11" y="60" width="36" height="14" rx="3.5" fill="rgba(8,18,48,0.97)" stroke="#1a6aff" stroke-width="1.3" />
+                <!-- Palm (center) -->
+                <rect x="6" y="36" width="46" height="26" rx="5" fill="rgba(8,18,48,0.97)" stroke="#1a6aff" stroke-width="1.4" />
+                <!-- Arc reactor charging -->
+                <circle cx="29" cy="49" r="10" fill="rgba(0,200,255,0.08)" stroke="#00d4ff" stroke-width="1" filter="url(#beamBlur2)" />
+                <circle cx="29" cy="49" r="6" fill="url(#beamCore)" opacity="0.95">
+                    <animate attributeName="r" values="6;8;6" dur="0.5s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="29" cy="49" r="3" fill="white">
+                    <animate attributeName="opacity" values="0.8;1;0.8" dur="0.4s" repeatCount="indefinite" />
+                </circle>
+                <!-- Beam shooting upward -->
+                <rect id="beam-body" x="22" y="-60" width="14" height="100" rx="7" fill="url(#beamGrad)" opacity="0.85">
+                    <animate attributeName="opacity" values="0.5;1;0.5" dur="0.3s" repeatCount="indefinite" />
+                </rect>
+                <!-- Beam glow -->
+                <rect x="25" y="-60" width="8" height="100" rx="4" fill="url(#beamGrad)" filter="url(#beamBlur)" opacity="0.6" />
+                <!-- Fingers (curled back, visible at top of palm) -->
+                <rect x="7" y="28" width="10" height="12" rx="4" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.2" />
+                <rect x="20" y="24" width="10" height="14" rx="4" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.2" />
+                <rect x="33" y="24" width="10" height="14" rx="4" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.2" />
+                <rect x="46" y="28" width="8" height="11" rx="3.5" fill="rgba(8,18,52,0.97)" stroke="#1a6aff" stroke-width="1.1" />
+            </svg>
+        </div>
+
+        @{
+           var navDisplayName = Context.Session.GetString("CurrentDisplayName");
+           var navAvatarUrl = Context.Session.GetString("CurrentAvatarUrl");
+         }
+
+    <!-- Glassmorphism Navbar -->
+        <nav class="topbar">
+            <div class="nav">
+                <a asp-controller="Games" asp-action="Index" class="brand">
+                    <span class="g1">GAME</span><span class="g2">STORE</span>
+                </a>
+
+                <div class="nav-links">
+                    <a asp-controller="Games" asp-action="Index">Store</a>
+                    <a asp-controller="Games" asp-action="Browse">Browse</a>
+                    <a asp-controller="Profile" asp-action="Index">Profile</a>
+                    <a asp-controller="Orders" asp-action="History">Orders</a>
+                    <a asp-controller="Library" asp-action="Index">Library</a>
+                    <a asp-controller="Wishlist" asp-action="Index">Wishlist</a>
+                    <a asp-controller="Auth" asp-action="Login">Login</a>
+                    <a asp-controller="Auth" asp-action="Register">Register</a>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(navDisplayName))
+                {
+                    <div class="nav-user">
+                    <a asp-controller="Profile" asp-action="Index" class="nav-avatar" title="@navDisplayName" style="overflow:hidden; padding:0;">
+                        @if (!string.IsNullOrWhiteSpace(navAvatarUrl))
+                        {
+                            <img src="@navAvatarUrl" style="width:34px; height:34px; object-fit:cover; border-radius:6px;" />
+                        }
+                        else
+                        {
+                            @navDisplayName!.Substring(0, 1).ToUpper()
+                        }
+                    </a>
+                    <a asp-controller="Profile" asp-action="Index" class="nav-user-meta" style="text-decoration:none;">
+                            <span class="nav-user-name">@navDisplayName</span>
+                            <span class="nav-user-status">Online</span>
+                        </a>
+                        <form asp-controller="Auth" asp-action="Logout" method="post" style="margin:0;">
+                            <button type="submit" class="link-button nav-logout">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </nav>
+
+        <main>
+            @if (TempData["Success"] is string success)
+            {
+                <div class="flash-success">✓ @success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="flash-error">⚠ @error</div>
+            }
+            @RenderBody()
+        </main>
+
+        <footer>
+            © 2026 <span>GameStore</span> · All rights reserved
+        </footer>
+
+        <script>
+            (function () {
+                // ── Canvas setup ──────────────────────────────────────────────
+                const canvas = document.getElementById('bg-canvas');
+                const ctx = canvas.getContext('2d');
+                let W, H;
+                const mouse = { x: -999, y: -999, px: -999, py: -999, vx: 0, vy: 0, down: false };
+
+                const PALETTE = ['#66c0f4','#1a9fff','#00d4ff','#4b8cbe','#a4d007','#c6d4df'];
+                const MAX_PARTICLES = 96;
+                const CONNECTION_DISTANCE = 104;
+
+                function rand(a, b) { return a + Math.random() * (b - a); }
+                function randColor() { return PALETTE[Math.floor(Math.random() * PALETTE.length)]; }
+                function resize() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    W = window.innerWidth;
+                    H = window.innerHeight;
+                    canvas.width = Math.floor(W * dpr);
+                    canvas.height = Math.floor(H * dpr);
+                    canvas.style.width = W + 'px';
+                    canvas.style.height = H + 'px';
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    seedParticles();
+                }
+
+                class Particle {
+                    constructor(x, y, opts = {}) {
+                        this.x = x ?? rand(0, W);
+                        this.y = y ?? rand(0, H);
+                        this.anchorX = opts.anchorX ?? this.x;
+                        this.anchorY = opts.anchorY ?? this.y;
+                        this.vx = opts.vx ?? rand(-0.12, 0.12);
+                        this.vy = opts.vy ?? rand(-0.12, 0.12);
+                        this.r = opts.r ?? rand(0.75, 1.75);
+                        this.color = opts.color ?? randColor();
+                        this.alpha = opts.alpha ?? rand(0.2, 0.58);
+                        this.life = opts.life ?? Infinity;
+                        this.maxLife = this.life;
+                        this.burst = opts.burst ?? false;
+                        this.phase = rand(0, Math.PI * 2);
+                        this.freq = rand(0.002, 0.008);
+                        this.trail = [];
+                        this.maxTrail = opts.maxTrail ?? 5;
+                        this.mass = this.r * 0.8;
+                    }
+
+                    update(t) {
+                        const mvx = mouse.vx * 0.06;
+                        const mvy = mouse.vy * 0.06;
+                        const dx = mouse.x - this.x;
+                        const dy = mouse.y - this.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                        const nx = dx / dist, ny = dy / dist;
+
+                        if (!this.burst) {
+                            if (dist < 220 && dist > 62) {
+                                const f = ((220 - dist) / 220) * 0.18 / this.mass;
+                                this.vx += nx * f + mvx * 0.08;
+                                this.vy += ny * f + mvy * 0.08;
+                            }
+                            if (dist < 62) {
+                                const f = ((62 - dist) / 62) * 1.15;
+                                this.vx -= nx * f;
+                                this.vy -= ny * f;
+                            }
+                            this.vx += (this.anchorX - this.x) * 0.0009;
+                            this.vy += (this.anchorY - this.y) * 0.0009;
+                            this.vx += Math.sin(t * this.freq + this.phase) * 0.012;
+                            this.vy += Math.cos(t * this.freq * 0.7 + this.phase) * 0.012;
+                            this.vx *= 0.9;
+                            this.vy *= 0.9;
+                        } else {
+                            this.vx *= 0.92;
+                            this.vy *= 0.92;
+                            this.life--;
+                            this.alpha = Math.max(0, this.life / this.maxLife);
+                            this.r *= 0.985;
+                        }
+
+                        this.trail.push({ x: this.x, y: this.y, a: this.alpha });
+                        if (this.trail.length > this.maxTrail) this.trail.shift();
+
+                        this.x += this.vx;
+                        this.y += this.vy;
+
+                        if (!this.burst) {
+                            if (this.x < 0) this.x = W;
+                            if (this.x > W) this.x = 0;
+                            if (this.y < 0) this.y = H;
+                            if (this.y > H) this.y = 0;
+                        }
+                    }
+
+                    draw(t) {
+                        if (this.trail.length > 1) {
+                            for (let i = 1; i < this.trail.length; i++) {
+                                const p = this.trail[i - 1], c = this.trail[i];
+                                const frac = i / this.trail.length;
+                                ctx.globalAlpha = frac * this.alpha * 0.18;
+                                ctx.strokeStyle = this.color;
+                                ctx.lineWidth = this.r * frac * 0.5;
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(c.x, c.y);
+                                ctx.stroke();
+                            }
+                        }
+                        const pulse = this.burst ? 1 : 1 + Math.sin(t * this.freq * 3 + this.phase) * 0.08;
+                        ctx.globalAlpha = this.alpha;
+                        ctx.fillStyle = this.color;
+                        ctx.shadowBlur = this.r * 4;
+                        ctx.shadowColor = this.color;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.r * pulse, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+
+                    isDead() { return this.burst && (this.life <= 0 || this.r < 0.2); }
+                }
+
+                class Ripple {
+                    constructor(x, y, color) { this.x = x; this.y = y; this.r = 2; this.maxR = rand(80, 160); this.color = color; this.alpha = 0.7; }
+                    update() { this.r += (this.maxR - this.r) * 0.08; this.alpha *= 0.93; }
+                    draw() {
+                        ctx.globalAlpha = this.alpha;
+                        ctx.strokeStyle = this.color;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                    isDead() { return this.alpha < 0.01; }
+                }
+
+                function drawConnections() {
+                    const base = particles.filter(p => !p.burst);
+                    for (let i = 0; i < base.length; i++) {
+                        for (let j = i + 1; j < base.length; j++) {
+                            const dx = base[j].x - base[i].x;
+                            const dy = base[j].y - base[i].y;
+                            const d = Math.sqrt(dx*dx + dy*dy);
+                            if (d < CONNECTION_DISTANCE) {
+                                const mdx = mouse.x - base[i].x;
+                                const mdy = mouse.y - base[i].y;
+                                const md = Math.sqrt(mdx*mdx + mdy*mdy);
+                                const nearMouse = md < 180;
+                                ctx.globalAlpha = (1 - d / CONNECTION_DISTANCE) * (nearMouse ? 0.18 : 0.045);
+                                ctx.strokeStyle = nearMouse ? '#00d4ff' : base[i].color;
+                                ctx.lineWidth = nearMouse ? 0.65 : 0.28;
+                                ctx.beginPath();
+                                ctx.moveTo(base[i].x, base[i].y);
+                                ctx.lineTo(base[j].x, base[j].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                const particles = [];
+                const ripples = [];
+                function seedParticles() {
+                    const burstParticles = particles.filter(p => p.burst);
+                    particles.length = 0;
+
+                    const density = Math.max(42, Math.min(MAX_PARTICLES, Math.round((W * H) / 16000)));
+                    const cols = Math.ceil(Math.sqrt(density * (W / H)));
+                    const rows = Math.ceil(density / cols);
+                    const cellW = W / cols;
+                    const cellH = H / rows;
+
+                    for (let row = 0; row < rows && particles.length < density; row++) {
+                        for (let col = 0; col < cols && particles.length < density; col++) {
+                            const x = (col + 0.5) * cellW + rand(-cellW * 0.28, cellW * 0.28);
+                            const y = (row + 0.5) * cellH + rand(-cellH * 0.28, cellH * 0.28);
+                            particles.push(new Particle(x, y, { anchorX: x, anchorY: y }));
+                        }
+                    }
+
+                    particles.push(...burstParticles.slice(-48));
+                }
+
+                resize();
+
+                // click burst
+                document.addEventListener('click', e => {
+                    const color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+                    ripples.push(new Ripple(e.clientX, e.clientY, color));
+                    ripples.push(new Ripple(e.clientX, e.clientY, '#00d4ff'));
+                    for (let i = 0; i < 18; i++) {
+                        const angle = (i / 18) * Math.PI * 2;
+                        const speed = rand(1.4, 4.8);
+                        particles.push(new Particle(e.clientX, e.clientY, {
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            r: rand(1.1, 2.6),
+                            color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+                            alpha: 0.8, life: rand(28, 56), burst: true, maxTrail: 10
+                        }));
+                    }
+                });
+
+                window.addEventListener('mousemove', e => {
+                    mouse.vx = e.clientX - mouse.x;
+                    mouse.vy = e.clientY - mouse.y;
+                    mouse.x = e.clientX;
+                    mouse.y = e.clientY;
+                });
+                window.addEventListener('mousedown', () => mouse.down = true);
+                window.addEventListener('mouseup', () => mouse.down = false);
+                window.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; mouse.vx = 0; mouse.vy = 0; });
+                window.addEventListener('resize', resize);
+
+                let t = 0;
+                function loop() {
+                    ctx.clearRect(0, 0, W, H);
+                    t += 0.016;
+                    drawConnections();
+                    for (let i = ripples.length - 1; i >= 0; i--) {
+                        ripples[i].update(); ripples[i].draw();
+                        if (ripples[i].isDead()) ripples.splice(i, 1);
+                    }
+                    for (let i = particles.length - 1; i >= 0; i--) {
+                        particles[i].update(t); particles[i].draw(t);
+                        if (particles[i].isDead()) particles.splice(i, 1);
+                    }
+                    ctx.globalAlpha = 1;
+                    requestAnimationFrame(loop);
+                }
+                loop();
+
+                // ── Iron Man Dynamic Cursor ───────────────────────────────────
+                const cursor   = document.getElementById('ironman-cursor');
+                const fistSvg  = document.getElementById('fist-svg');
+                const beamSvg  = document.getElementById('beam-svg');
+
+                let cx = -200, cy = -200;   // current (smoothed) position
+                let tx = -200, ty = -200;   // target position
+                let pvx = 0, pvy = 0;       // previous velocity for tilt
+                let clickCount = 0, clickTimer = null;
+                let beamMode = false;
+                let beamTimeout = null;
+                let scrollPump = 0;         // for scroll pump animation
+                let isDown = false;
+
+                // ── Glow state ────────────────────────────────────────────────
+                function setGlow(type) {
+                    if (type === 'beam') {
+                        cursor.style.filter = 'drop-shadow(0 0 18px #00eeff) drop-shadow(0 0 50px rgba(0,220,255,0.9))';
+                    } else if (type === 'click') {
+                        cursor.style.filter = 'drop-shadow(0 0 14px #00d4ff) drop-shadow(0 0 35px rgba(0,200,255,0.85))';
+                    } else {
+                        cursor.style.filter = 'drop-shadow(0 0 7px #1a6aff) drop-shadow(0 0 16px rgba(0,130,255,0.45))';
+                    }
+                }
+                setGlow('idle');
+
+                // ── Mouse move ────────────────────────────────────────────────
+                document.addEventListener('mousemove', e => {
+                    tx = e.clientX;
+                    ty = e.clientY;
+                });
+
+                // ── Mouse down / up ───────────────────────────────────────────
+                document.addEventListener('mousedown', () => {
+                    isDown = true;
+                    setGlow('click');
+                });
+                document.addEventListener('mouseup', () => {
+                    isDown = false;
+                    if (!beamMode) setGlow('idle');
+                });
+
+                // ── Triple-click → beam mode ──────────────────────────────────
+                document.addEventListener('click', () => {
+                    clickCount++;
+                    clearTimeout(clickTimer);
+                    clickTimer = setTimeout(() => { clickCount = 0; }, 500);
+
+                    if (clickCount >= 3) {
+                        clickCount = 0;
+                        beamMode = !beamMode;
+                        if (beamMode) {
+                            fistSvg.style.display = 'none';
+                            beamSvg.style.display = 'block';
+                            setGlow('beam');
+                            // Auto-cancel beam after 3s
+                            clearTimeout(beamTimeout);
+                            beamTimeout = setTimeout(() => {
+                                beamMode = false;
+                                fistSvg.style.display = 'block';
+                                beamSvg.style.display = 'none';
+                                setGlow('idle');
+                            }, 3000);
+                        } else {
+                            fistSvg.style.display = 'block';
+                            beamSvg.style.display = 'none';
+                            setGlow('idle');
+                        }
+                    }
+                });
+
+                // ── Scroll → pump fist up/down ────────────────────────────────
+                window.addEventListener('wheel', e => {
+                    scrollPump = e.deltaY > 0 ? 12 : -12;
+                }, { passive: true });
+
+                window.addEventListener('mouseleave', () => { tx = -400; ty = -400; });
+
+                // ── Animation loop ────────────────────────────────────────────
+                function animateCursor() {
+                    // Smooth follow
+                    cx += (tx - cx) * 0.2;
+                    cy += (ty - cy) * 0.2;
+
+                    // Velocity for tilt
+                    const vx = tx - cx;
+                    const vy = ty - cy;
+                    pvx += (vx - pvx) * 0.15;
+                    pvy += (vy - pvy) * 0.15;
+
+                    // Tilt based on horizontal velocity (max ±18deg)
+                    const tiltZ = Math.max(-18, Math.min(18, pvx * 1.2));
+                    // Tilt forward/back on vertical velocity (max ±12deg)
+                    const tiltX = Math.max(-12, Math.min(12, pvy * 0.8));
+
+                    // Scroll pump: y offset
+                    scrollPump *= 0.75; // decay
+                    const pumpY = scrollPump;
+
+                    // Click squish
+                    const scaleVal = isDown ? 0.85 : 1.0;
+
+                    // Beam mode: keep fist pointing up (no tilt), just position
+                    if (beamMode) {
+                        cursor.style.left = cx + 'px';
+                        cursor.style.top = (cy + pumpY) + 'px';
+                        cursor.style.transform = `translate(-50%,-50%) scale(${scaleVal})`;
+                    } else {
+                        cursor.style.left = cx + 'px';
+                        cursor.style.top = (cy + pumpY) + 'px';
+                        cursor.style.transform = `translate(-50%,-50%) rotateZ(${tiltZ}deg) rotateX(${tiltX}deg) scale(${scaleVal})`;
+                    }
+
+                    requestAnimationFrame(animateCursor);
+                }
+                animateCursor();
+            })();
+        </script>
+
+    </body>
+    </html>

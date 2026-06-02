@@ -1,0 +1,34 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+  body:
+    type: json
+    content: "{\r
+
+      \  \"title\": \"GTA Vv\",\r
+
+      \  \"price\": 29.99,\r
+
+      \  \"categoryId\": 1,\r
+
+      \  \"description\": \"Open world action game\"\r
+
+      }"
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"success\",\r
+
+      \    \"message\": \"Game deleted\",\r
+
+      \    \"data\": null,\r
+
+      \    \"errors\": null\r
+
+      }"
+order: 1776158837514

@@ -1,0 +1,25 @@
+$kind: http-example
+request:
+  url: ""
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: json
+    content: "{\r
+
+      \    \"status\": \"error\",\r
+
+      \    \"message\": \"Invalid request body\",\r
+
+      \    \"data\": null,\r
+
+      \    \"errors\": [\r
+
+      \        \"The value 'abc' is not valid.\"\r
+
+      \    ]\r
+
+      }"
+order: 4247794860559311

@@ -1,10 +1,14 @@
-﻿
+using GameStore.Core.Wrappers;
+using GameStore.Data.Commons;
+using MediatR;
 
-namespace GameStore.Core.Features.Games.Queries
+namespace GameStore.Core.Features.Games.Queries;
+
+public class GetGameDetailsQuery : IRequest<ApiResponse<GameDetailDto>>
 {
-    public class GetGameDetailsQuery
-    {
-        public Guid Id { get; set; }
-    }
+    #region Properties
 
+    public Guid Id { get; set; }
+
+    #endregion
 }

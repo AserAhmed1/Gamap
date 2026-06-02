@@ -1,10 +1,11 @@
-﻿using FluentValidation;
+using FluentValidation;
 using GameStore.Core.Features.Games.Commands;
 
 namespace GameStore.Core.Features.Games.Validators;
 
 public class UpdateGameValidator : AbstractValidator<UpdateGameCommand>
 {
+#region Constructor
     public UpdateGameValidator()
     {
         RuleFor(x => x.Id)
@@ -24,4 +25,10 @@ public class UpdateGameValidator : AbstractValidator<UpdateGameCommand>
         RuleFor(x => x.CategoryId)
             .GreaterThan(0).WithMessage("CategoryId is required.");
     }
+
+
+
+
+
+#endregion
 }
